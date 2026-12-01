@@ -1666,4 +1666,51 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
   .marketplace-feature-copy p{font-size:12px}
   .voucher-card-copy h3{font-size:14px}
 }
+
+/* Readable foreign-number marketplace typography. */
+.number-market-head>div>span{font-size:11px}
+.number-market-head p{font-size:13px;line-height:1.55}
+.number-market-head>small{font-size:11px}
+.number-trust-row b{font-size:13px}
+.number-trust-row small{font-size:11px;line-height:1.45}
+.number-loading span{font-size:12px}
+.number-server-grid b{font-size:14px}
+.number-server-grid small{font-size:11px;line-height:1.45}
+.number-server-esim,.number-server-grid em{font-size:10px}
+.number-server-note strong{font-size:13px}
+.number-server-note small{font-size:11px}
+.number-combobox-field>span{font-size:12px}
+.number-combobox-trigger,.number-combobox-search input{font-size:13px}
+.number-combobox-options>button{font-size:12px}
+.number-combobox-empty{font-size:12px}
+.number-match strong{font-size:13px}
+.number-match small{font-size:11px;line-height:1.5}
+.number-checkout>span{font-size:10px}
+.number-checkout>small{font-size:12px}
+.number-checkout h3{font-size:23px}
+.number-checkout p{font-size:12px;line-height:1.6}
+.number-availability{font-size:12px}
+.number-total small{font-size:11px}
+.number-total button{font-size:12px}
+.number-empty strong{font-size:15px}
+.number-empty small{font-size:11px}
+.number-inbox>header span{font-size:11px}
+.number-inbox>header p{font-size:13px}
+.number-inbox-group-title>span,.number-past-divider span{font-size:12px}
+.number-inbox-group-title small{font-size:11px}
+.number-receipt-heading>span{font-size:11px}
+.number-sms-box small{font-size:11px}
+.number-sms-box>span{font-size:12px}
+.number-cancel-help{font-size:11px!important}
+.number-checkout-note{font-size:12px!important}
+
+@media(max-width:720px){
+  .number-market-head p{font-size:11px}
+  .number-server-grid b{font-size:12px}
+  .number-server-grid small{min-height:27px;font-size:10px}
+  .number-server-grid em{font-size:9px}
+  .number-combobox-field>span{font-size:11px}
+  .number-combobox-trigger{font-size:12px}
+  .number-total button{font-size:11px}
+}
 @media(prefers-reduced-motion:reduce){.dashboard-notice-ticker:before,.dashboard-notice-label:after{animation:none}.dashboard-notice-track{width:auto;animation:none}.dashboard-notice-track>span{overflow:hidden;padding-right:0;text-overflow:ellipsis}.dashboard-notice-track>span:first-child:after,.dashboard-notice-track>span[aria-hidden='true']{display:none}}
