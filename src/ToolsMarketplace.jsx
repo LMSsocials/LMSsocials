@@ -35,6 +35,8 @@ export default function ToolsMarketplace() {
     finally { setBuying('') }
   }
 
+  const sortedTools = [...tools].sort((first, second) => Number(first.priceKobo) - Number(second.priceKobo) || first.name.localeCompare(second.name))
+
   return <section className='dash-catalog tools-market'>
     <MarketplaceFeatureBanner variant='tools' />
     <div className='dash-section-title' id='tools-catalog'><div><span>CURATED WEBSITES</span><h2>Working Tools</h2></div><small className='live'><i /> Available now</small></div>
@@ -43,7 +45,7 @@ export default function ToolsMarketplace() {
     {state === 'loading' && <div className='fund-loading'><LoaderCircle className='spin' /><span>Loading tools...</span></div>}
     {state === 'error' && <p className='tools-empty'>{message}</p>}
     {state === 'success' && !tools.length && <p className='tools-empty'>No tools have been added yet. Check back soon.</p>}
-    {state === 'success' && tools.length > 0 && <div className='tools-grid'>{tools.map((tool, index) => <article key={tool._id}>
+    {state === 'success' && sortedTools.length > 0 && <div className='tools-grid'>{sortedTools.map((tool, index) => <article key={tool._id}>
       <div className='tools-card-top'><i><Wrench /></i><span>{String(index + 1).padStart(2, '0')}</span></div>
       <h3>{tool.name}</h3>{tool.purchased && <p>Purchased · Link unlocked</p>}
       <footer><strong>{tool.priceKobo ? money(tool.priceKobo) : 'Free'}</strong>{tool.purchased

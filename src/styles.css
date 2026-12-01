@@ -1620,4 +1620,50 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 @keyframes dashboard-notice-shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(140%)}}
 @keyframes dashboard-notice-pulse{50%{background:#fff3bd;box-shadow:0 0 0 6px rgba(240,198,93,.08),0 0 22px #f0c65d;transform:scale(1.15)}}
 @media(max-width:720px){.dashboard-notice-ticker{min-height:50px;grid-template-columns:auto minmax(0,1fr);gap:9px;margin:14px 3px 0;border-radius:14px}.dashboard-notice-label{padding:0 18px 0 11px;font-size:7px}.dashboard-notice-label:after{width:5px;height:5px}.dashboard-notice-action{display:none}.dashboard-notice-track{animation-duration:17s}.dashboard-notice-track>span{padding-right:48px;font-size:9px}.dashboard-notice-track>span:after{margin-left:48px}}
+
+/* Readable dashboard and marketplace typography. */
+.christmas-dashboard .dash-section-title span{font-size:11px}
+.christmas-dashboard .dash-section-title>small{font-size:12px}
+.christmas-dashboard .dash-services>button strong{font-size:13px}
+.christmas-dashboard .dash-services>button small{font-size:11px}
+.dashboard-christmas-copy>span{font-size:10px}
+.dashboard-christmas-copy p{font-size:12px}
+.dashboard-christmas-copy button{font-size:11px}
+.dashboard-festive-actions small{font-size:9px}
+.dashboard-festive-actions strong{font-size:12px}
+.marketplace-feature-copy>span{font-size:10px}
+.marketplace-feature-copy p{font-size:clamp(12px,1.1vw,15px)}
+.marketplace-feature-copy button{font-size:11px}
+.christmas-dashboard .marketplace-feature-banner:before{font-size:9px}
+.tools-intro{font-size:12px}
+.tools-card-top span{font-size:11px}
+.tools-grid h3{font-size:20px}
+.tools-grid article>p{font-size:12px;line-height:1.55}
+.tools-grid footer strong{font-size:18px}
+.tools-grid footer a,.tools-grid footer button{font-size:11px}
+.tools-empty{font-size:12px}
+.logs-head>div:first-child>span{font-size:11px}
+.logs-head p{font-size:12px;line-height:1.55}
+.voucher-trust strong{font-size:12px}
+.voucher-trust small{font-size:11px}
+.voucher-tools input{font-size:13px}
+.voucher-message{font-size:11px}
+.logs-browser-bar button,.logs-browser-bar span{font-size:11px}
+.log-category-grid strong{font-size:15px}
+.log-category-grid small{font-size:11px}
+.voucher-card-copy>span{font-size:10px}
+.voucher-card-copy h3{font-size:15px}
+.voucher-card-copy p{font-size:11px}
+.voucher-stock strong{font-size:13px}
+.voucher-stock small{font-size:10px}
+.voucher-products footer>strong{font-size:18px}
+.voucher-products footer button{font-size:11px}
+
+@media(max-width:720px){
+  .christmas-dashboard .dash-services>button strong{font-size:12px}
+  .christmas-dashboard .dash-services>button small{font-size:10px}
+  .dashboard-christmas-copy p{font-size:11px}
+  .marketplace-feature-copy p{font-size:12px}
+  .voucher-card-copy h3{font-size:14px}
+}
 @media(prefers-reduced-motion:reduce){.dashboard-notice-ticker:before,.dashboard-notice-label:after{animation:none}.dashboard-notice-track{width:auto;animation:none}.dashboard-notice-track>span{overflow:hidden;padding-right:0;text-overflow:ellipsis}.dashboard-notice-track>span:first-child:after,.dashboard-notice-track>span[aria-hidden='true']{display:none}}
