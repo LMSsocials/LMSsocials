@@ -29,19 +29,6 @@ const carouselSlides = [
 
 const money = (kobo) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(kobo || 0) / 100)
 const requestId = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`
-function subsectionFor(product) {
-  const text = `${product.title} ${product.description}`.toLowerCase()
-  if (product.category === 'Facebook') {
-    if (text.includes('create already') || text.includes('page create already')) return 'Page ready'
-    if (text.includes('created yourself') || text.includes('create page yourself')) return 'Create your own page'
-    if (text.includes('page')) return 'With page'
-  }
-  if (text.includes('follower')) return 'With followers'
-  if (text.includes('2fa')) return 'With 2FA'
-  if (text.includes('email access') || text.includes('with email')) return 'Email access'
-  if (text.includes('aged') || text.includes('age:')) return 'Aged accounts'
-  return 'Standard'
-}
 
 function categoryLabel(item) {
   if (item === 'All') return 'All available logs'
@@ -131,15 +118,7 @@ export default function LogsMarketplace() {
     const matchesCategory = category === 'All' || product.category === category
     return matchesSearch && matchesCategory
   }).sort((first, second) => Number(first.priceKobo) - Number(second.priceKobo) || first.title.localeCompare(second.title))
-  const productSections = useMemo(() => {
-    if (category === 'All') return [{ label: '', products: visibleProducts }]
-    const grouped = new Map()
-    visibleProducts.forEach((product) => {
-      const label = subsectionFor(product)
-      grouped.set(label, [...(grouped.get(label) || []), product])
-    })
-    return Array.from(grouped, ([label, sectionProducts]) => ({ label, products: sectionProducts })).sort((a, b) => a.label.localeCompare(b.label))
-  }, [category, visibleProducts])
+  const productSections = [{ label: '', products: visibleProducts }]
   const browsingProducts = !directoryOpen || Boolean(query.trim())
 
   const pendingOrderId = completedOrder?.status === 'processing' && !completedOrder.code ? completedOrder._id : ''
