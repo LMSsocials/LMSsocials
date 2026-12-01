@@ -96,6 +96,7 @@ export default function NumberInbox({ refreshKey, view = 'active' }) {
     {!loading && !visible.length && !error && <div className='number-inbox-empty'><MessageSquareText /><p>{emptyMessage}</p></div>}
     {view === 'active' && active.length > 0 && <div className='number-inbox-group-title'><span>ACTIVE NUMBERS</span><small><i /> Checking for new SMS</small></div>}
     {view === 'active' && active.some((order) => order.status === 'active') && <div className='number-alert info' role='status'><Info /><span><strong>Your number is ready.</strong> If no SMS arrives, you can cancel it after one minute.</span></div>}
+    {view === 'active' && past.length > 0 && <div className='number-alert success' role='status'><CheckCircle2 /><span><strong>Finished numbers move to Order History.</strong> View received OTPs and canceled numbers there.</span><a className='number-alert-action' href='#account/orders'>Go to Order History</a></div>}
     <div className='number-inbox-list'>{visible.map((order) => {
       const cancelAt = new Date(order.cancelAvailableAt).getTime()
       const seconds = Number.isFinite(cancelAt) ? Math.max(0, Math.ceil((cancelAt - now) / 1000)) : 0
