@@ -6,7 +6,6 @@ import {
   Gem, History, LoaderCircle, LogOut, Menu, PackageCheck, Plus, ReceiptText, Send, ShieldCheck, Snowflake, Sparkles, TrendingUp, WalletCards, Wifi, Wrench, X,
 } from 'lucide-react'
 import logoImage from '../public/assets/lms-logo-clean.png'
-import ChristmasCountdown from './ChristmasCountdown'
 
 const MarketplaceLoading = () => <section className='dash-catalog'><div className='fund-loading'><LoaderCircle className='spin' /><span>Loading marketplace...</span></div></section>
 const LogsMarketplace = dynamic(() => import('./LogsMarketplace'), { loading: MarketplaceLoading })
@@ -247,7 +246,6 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   const notificationOrders = orders.slice(0, 5)
   const unreadNotificationCount = orders.filter((order) => !seenNotificationKeys.includes(notificationKey(order))).length
   const hasUnreadNotifications = unreadNotificationCount > 0
-  const deliveredOrders = orders.filter((order) => deliveredStatuses.has(String(order.status).toLowerCase())).length
   const nonNumberOrders = orders.filter((order) => order.type !== 'Number')
 
   function toggleNotifications() {
@@ -372,8 +370,6 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
           <div><h1>Welcome back, {firstName}.</h1><p>Your dashboard is ready. Choose a service and keep growing.</p></div>
           <div className={'dash-head-stats ' + (balance >= 1000000 ? 'balance-expanded' : '')}>
             <div className='balance-stat'><div className='stat-label'><i><WalletCards /></i><small>Available balance</small></div><strong>{fullNaira(balance)}</strong><span>Ready to spend across every service</span><div className='wallet-actions'><button type='button' onClick={openFunding}><Plus /> Add Money</button><button type='button' onClick={openOrderHistory}><History /> History</button></div></div>
-            <div className='order-stat'><div className='stat-label'><i><ReceiptText /></i><small>Orders</small></div><strong>{ordersState === 'loading' ? '—' : orders.length}</strong><span>All purchases</span></div>
-            <div className='delivered-stat'><div className='stat-label'><i><PackageCheck /></i><small>Delivered</small></div><strong>{ordersState === 'loading' ? '—' : deliveredOrders}</strong><span>Completed</span></div>
           </div>
         </header></> : <header className='dash-service-hero'>
           <button className='dash-back-button' onClick={() => { window.location.hash = '#account' }}><ArrowLeft /> Back to dashboard</button>
@@ -385,11 +381,10 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
         <section className={'dash-layout ' + (isFundingPage ? 'funding-page' : isOrdersPage ? 'orders-page' : !activeService ? 'overview' : 'service-page')}>
           {!activeService && !isOrdersPage && !isFundingPage && <section className='dashboard-christmas-hub' aria-labelledby='dashboard-christmas-title'>
             <div className='dashboard-christmas-copy'><span><Gem /> YOUR CHRISTMAS HUB</span><h2 id='dashboard-christmas-title'>Make this season your brightest yet.</h2><p>Jump into today&apos;s festive picks or explore every LMS service from your dashboard.</p><button type='button' onClick={() => { window.location.hash = '#account/boosting' }}>Explore festive pick <ArrowRight /></button></div>
-            <ChristmasCountdown variant='dashboard' />
             <div className='dashboard-festive-actions'>
-              <button type='button' onClick={() => { window.location.hash = '#account/boosting' }}><TrendingUp /><span><small>BUILD MOMENTUM</small><strong>Boost account</strong></span><ArrowRight /></button>
-              <button type='button' onClick={() => { window.location.hash = '#account/numbers' }}><Globe2 /><span><small>GO GLOBAL</small><strong>Foreign numbers</strong></span><ArrowRight /></button>
-              <button type='button' onClick={() => { window.location.hash = '#account/logs' }}><CircleUserRound /><span><small>FESTIVE PICK</small><strong>Quality logs</strong></span><ArrowRight /></button>
+              <button className='festive-logs' type='button' onClick={() => { window.location.hash = '#account/logs' }}><CircleUserRound /><span><small>FESTIVE PICK</small><strong>Quality logs</strong></span><ArrowRight /></button>
+              <button className='festive-boosting' type='button' onClick={() => { window.location.hash = '#account/boosting' }}><TrendingUp /><span><small>BUILD MOMENTUM</small><strong>Boost account</strong></span><ArrowRight /></button>
+              <button className='festive-numbers' type='button' onClick={() => { window.location.hash = '#account/numbers' }}><Globe2 /><span><small>GO GLOBAL</small><strong>Foreign numbers</strong></span><ArrowRight /></button>
             </div>
           </section>}
           {isFundingPage && <section className='fund-page' aria-labelledby='fund-page-account-title'>

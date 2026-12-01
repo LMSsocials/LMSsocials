@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
-import { ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, Copy, CircleUserRound, LayoutGrid, LoaderCircle, Minus, PackageOpen, Plus, Search, Send, ShoppingBag, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, Copy, CircleUserRound, LoaderCircle, Minus, PackageOpen, Plus, Search, Send, ShoppingBag, X } from 'lucide-react'
 import SocialIcon from './SocialIcon'
 import logoImage from '../public/assets/lms-logo-clean.png'
 import editorialRed from '../public/assets/logs-editorial-red-v2.png'
@@ -124,16 +124,13 @@ export default function LogsMarketplace() {
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [selectedProduct, buying])
 
-  const categories = useMemo(() => ['All', ...Array.from(new Set(products.map((product) => product.category).filter(Boolean))).sort()], [products])
+  const categories = useMemo(() => Array.from(new Set(products.map((product) => product.category).filter(Boolean))).sort(), [products])
   const visibleProducts = products.filter((product) => {
     const search = query.trim().toLowerCase()
     const matchesSearch = !search || `${product.title} ${product.brand} ${product.description}`.toLowerCase().includes(search)
     const matchesCategory = category === 'All' || product.category === category
     return matchesSearch && matchesCategory
-  }).sort((first, second) => {
-    const manualFirst = Number(second.source === 'managed') - Number(first.source === 'managed')
-    return manualFirst || Number(first.priceKobo) - Number(second.priceKobo) || first.title.localeCompare(second.title)
-  })
+  }).sort((first, second) => Number(first.priceKobo) - Number(second.priceKobo) || first.title.localeCompare(second.title))
   const productSections = useMemo(() => {
     if (category === 'All') return [{ label: '', products: visibleProducts }]
     const grouped = new Map()
@@ -247,9 +244,9 @@ export default function LogsMarketplace() {
       {message && <div className='voucher-message'>{message}</div>}
       {state === 'loading' ? <div className='logs-empty'><LoaderCircle className='spin' /><strong>Loading logs</strong></div> : !browsingProducts ? <div className='log-category-grid'>
         {categories.map((item) => {
-          const count = item === 'All' ? products.length : products.filter((product) => product.category === item).length
+          const count = products.filter((product) => product.category === item).length
           return <button key={item} type='button' onClick={() => { setCategory(item); setDirectoryOpen(false) }}>
-            <i className={`log-category-icon log-category-${item.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{item === 'All' ? <LayoutGrid /> : <SocialIcon category={item} />}</i>
+            <i className={`log-category-icon log-category-${item.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}><SocialIcon category={item} /></i>
             <span><strong>{categoryLabel(item)}</strong><small>{count} product{count === 1 ? '' : 's'}</small></span>
             <b><ArrowRight /></b>
           </button>
