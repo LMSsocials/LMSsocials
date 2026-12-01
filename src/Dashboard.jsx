@@ -447,7 +447,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
           {isOrdersPage && <aside className='dash-activity order-history-page' id='orders'>
             <div className='activity-head'><div><span>ALL ORDERS</span><h2>{orders.length ? `${orders.length} purchase${orders.length === 1 ? '' : 's'}` : 'Activity starts here'}</h2></div></div>
             <p>{ordersState === 'error' ? 'We could not load your orders. Refresh to try again.' : orders.length ? 'Your latest purchases appear first.' : 'Completed and active orders will appear here.'}</p>
-            <NumberInbox />
+            <NumberInbox view='history' />
             <div className='activity-list'>
               {ordersState === 'loading' && <div className='activity-empty'><LoaderCircle className='spin' /><strong>Loading orders</strong><span>Checking your latest activity.</span></div>}
               {ordersState === 'success' && nonNumberOrders.map((order) => <article className={order.code ? 'has-access-code' : ''} key={`${order.type}-${order.id}`}><i className={deliveredStatuses.has(String(order.status).toLowerCase()) ? 'delivered' : 'pending'}>{deliveredStatuses.has(String(order.status).toLowerCase()) ? <PackageCheck /> : <Clock3 />}</i><span><b>{order.type}: {order.item}</b><small>{orderStatus(order.status)} · {orderDate(order.createdAt)}{order.type === 'Log' ? ` · Qty ${order.quantity}` : ''}</small>{order.code && <div className='order-history-access'><em>YOUR ACCESS DETAILS</em><code>{order.code}</code><button type='button' onClick={() => copyOrderCode(order)}>{copiedOrderId === order.id ? <Check /> : <Copy />}{copiedOrderId === order.id ? 'Copied' : 'Copy'}</button></div>}</span></article>)}

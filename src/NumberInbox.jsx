@@ -10,7 +10,7 @@ export function displayPhone(value) {
   return digits ? '+' + digits : 'Confirming your number…'
 }
 
-export default function NumberInbox({ refreshKey }) {
+export default function NumberInbox({ refreshKey, view = 'active' }) {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -85,17 +85,18 @@ export default function NumberInbox({ refreshKey }) {
 
   const active = orders.filter((order) => !['completed', 'refunded'].includes(order.status))
   const past = orders.filter((order) => ['completed', 'refunded'].includes(order.status))
-  const visible = [...active, ...(showAll ? past : past.slice(0, 10))]
+  const visible = view === 'history' ? (showAll ? past : past.slice(0, 10)) : active
+  const emptyMessage = view === 'history' ? 'Completed and canceled numbers will appear here.' : 'Your active number and its SMS code will appear here after purchase.'
 
   return <section className='number-inbox' aria-labelledby='number-inbox-title'>
     <header><div><span>YOUR NUMBERS</span><h3 id='number-inbox-title'>Numbers & SMS codes</h3><p>Your orders stay here when you refresh. SMS status updates automatically.</p></div><button type='button' onClick={() => loadOrders()} disabled={Boolean(busyId)} aria-label='Refresh number status'><RefreshCw /> Refresh</button></header>
     {loading && <p role='status'><LoaderCircle className='spin' /> Loading your numbers…</p>}
     {error && <p className='number-notice error' role='alert'>{error}</p>}
     {message && <div className={'number-alert ' + messageTone} role={messageTone === 'error' ? 'alert' : 'status'}>{messageTone === 'success' ? <CheckCircle2 /> : messageTone === 'error' ? <MessageSquareText /> : <Info />}<span>{message}</span><button type='button' aria-label='Dismiss notification' onClick={() => setMessage('')}><X /></button></div>}
-    {!loading && !orders.length && !error && <div className='number-inbox-empty'><MessageSquareText /><p>Your purchased number and its SMS code will appear here.</p></div>}
-    {active.length > 0 && <div className='number-inbox-group-title'><span>ACTIVE NUMBERS</span><small><i /> Checking for new SMS</small></div>}
-    {active.some((order) => order.status === 'active') && <div className='number-alert info' role='status'><Info /><span><strong>Your number is ready.</strong> If no SMS arrives, you can cancel it after one minute.</span></div>}
-    <div className='number-inbox-list'>{visible.map((order, index) => {
+    {!loading && !visible.length && !error && <div className='number-inbox-empty'><MessageSquareText /><p>{emptyMessage}</p></div>}
+    {view === 'active' && active.length > 0 && <div className='number-inbox-group-title'><span>ACTIVE NUMBERS</span><small><i /> Checking for new SMS</small></div>}
+    {view === 'active' && active.some((order) => order.status === 'active') && <div className='number-alert info' role='status'><Info /><span><strong>Your number is ready.</strong> If no SMS arrives, you can cancel it after one minute.</span></div>}
+    <div className='number-inbox-list'>{visible.map((order) => {
       const cancelAt = new Date(order.cancelAvailableAt).getTime()
       const seconds = Number.isFinite(cancelAt) ? Math.max(0, Math.ceil((cancelAt - now) / 1000)) : 0
       const countdown = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
@@ -103,7 +104,6 @@ export default function NumberInbox({ refreshKey }) {
       const isActive = !['completed', 'refunded'].includes(order.status)
       const copyKey = order._id + '-code'
       return <article key={order._id} className={'number-receipt ' + order.status}>
-        {!isActive && index === active.length && <div className='number-past-divider'><span>RECENT NUMBER HISTORY</span></div>}
         <div className='number-receipt-heading'><strong>{isActive ? 'Active number' : 'Number order'}</strong><span><i /> {labels[order.status] || 'Checking status'}</span></div>
         <div className='number-receipt-value'>
           <span className='number-country-mark' aria-hidden='true'><Globe2 /></span>
@@ -122,12 +122,13 @@ export default function NumberInbox({ refreshKey }) {
           <button className='number-copy-otp' type='button' disabled={!order.smsCode} onClick={() => copy(order.smsCode, copyKey)}>{copied === copyKey ? <Check /> : <Copy />} {copied === copyKey ? 'OTP copied' : 'Copy OTP'}</button>
           {order.canCancel && <button className='number-cancel-button' type='button' disabled={seconds > 0 || Boolean(busyId)} onClick={() => setConfirmOrder(order)}>{busyId === order._id ? <><LoaderCircle className='spin' /> Canceling…</> : <><Trash2 /> Cancel</>}</button>}
         </div>}
+        {!isActive && order.smsCode && <div className='number-card-actions number-history-actions'><button className='number-copy-otp' type='button' onClick={() => copy(order.smsCode, copyKey)}>{copied === copyKey ? <Check /> : <Copy />} {copied === copyKey ? 'OTP copied' : 'Copy OTP'}</button></div>}
         {order.canCancel && <p className='number-cancel-help'>{seconds > 0 ? 'You can cancel if no SMS arrives when the timer ends.' : 'Cancel now for a full wallet refund once the cancellation is confirmed.'}</p>}
         {order.status === 'refunded' && <p className='number-refund-note'>{money(order.sellingPriceKobo)} returned to your wallet.</p>}
         <details><summary>Order details</summary><dl><div><dt>Order reference</dt><dd>{order._id}</dd></div><div><dt>Paid</dt><dd>{money(order.sellingPriceKobo)}</dd></div><div><dt>Purchased</dt><dd>{new Date(order.createdAt).toLocaleString()}</dd></div></dl></details>
       </article>
     })}</div>
-    {past.length > 10 && <button className='number-history-toggle' type='button' onClick={() => setShowAll((value) => !value)}>{showAll ? 'Show fewer past orders' : 'Show all recent orders'}</button>}
+    {view === 'history' && past.length > 10 && <button className='number-history-toggle' type='button' onClick={() => setShowAll((value) => !value)}>{showAll ? 'Show fewer past orders' : 'Show all recent orders'}</button>}
     {confirmOrder && <div className='number-confirm-backdrop' role='presentation' onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirmOrder(null) }}>
       <div className='number-confirm-dialog' role='alertdialog' aria-modal='true' aria-labelledby='number-confirm-title' aria-describedby='number-confirm-description' onKeyDown={(event) => { if (event.key === 'Escape') setConfirmOrder(null) }}>
         <span className='number-confirm-icon'><Trash2 /></span>
