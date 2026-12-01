@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Copy, LoaderCircle, MessageSquareText, RefreshCw } from 'lucide-react'
+import { Check, Clock3, Copy, Globe2, LoaderCircle, MessageSquareText, RefreshCw, Trash2 } from 'lucide-react'
 
 const money = (kobo) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 2 }).format(Number(kobo || 0) / 100)
 const labels = { active: 'Waiting for SMS', completed: 'Code received', refunded: 'Refunded', cancel_pending: 'Cancellation pending', cancel_confirmed: 'Refund processing', submission_review: 'Awaiting confirmation', debit_reserved: 'Reserving your number' }
@@ -85,17 +85,35 @@ export default function NumberInbox({ refreshKey }) {
     {error && <p className='number-notice error' role='alert'>{error}</p>}
     {message && <p className='number-notice' role='status'>{message}</p>}
     {!loading && !orders.length && !error && <div className='number-inbox-empty'><MessageSquareText /><p>Your purchased number and its SMS code will appear here.</p></div>}
-    <div className='number-inbox-list'>{visible.map((order) => {
-      const seconds = Math.max(0, Math.ceil((new Date(order.cancelAvailableAt).getTime() - now) / 1000))
+    {active.length > 0 && <div className='number-inbox-group-title'><span>ACTIVE NUMBERS</span><small><i /> Checking for new SMS</small></div>}
+    <div className='number-inbox-list'>{visible.map((order, index) => {
+      const cancelAt = new Date(order.cancelAvailableAt).getTime()
+      const seconds = Number.isFinite(cancelAt) ? Math.max(0, Math.ceil((cancelAt - now) / 1000)) : 0
       const countdown = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
       const phone = '+' + String(order.phoneNumber).replace(/\D/g, '')
+      const isActive = !['completed', 'refunded'].includes(order.status)
+      const copyKey = order._id + '-code'
       return <article key={order._id} className={'number-receipt ' + order.status}>
-        <div className='number-receipt-heading'><strong>{order.serviceName || order.serviceCode} {order.countryName && <small> · {order.countryName}</small>}</strong><span>{labels[order.status] || 'Checking status'}</span></div>
-        <div className='number-receipt-value'><div><small>Your number</small><strong>{displayPhone(order.phoneNumber)}</strong></div>{order.phoneNumber && <button type='button' aria-label={`Copy number ${displayPhone(order.phoneNumber)}`} onClick={() => copy(phone, order._id + '-phone')}>{copied === order._id + '-phone' ? <Check /> : <Copy />} Copy number</button>}</div>
-        <div className={'number-sms-box ' + (order.smsCode ? 'received' : '')}><div><small>SMS code</small><strong>{order.smsCode || (order.status === 'refunded' ? 'Canceled — no code received' : 'Waiting for code…')}</strong></div>{order.smsCode && <button type='button' onClick={() => copy(order.smsCode, order._id + '-code')}>{copied === order._id + '-code' ? <Check /> : <Copy />} Copy code</button>}</div>
+        {!isActive && index === active.length && <div className='number-past-divider'><span>RECENT NUMBER HISTORY</span></div>}
+        <div className='number-receipt-heading'><strong>{isActive ? 'Active number' : 'Number order'}</strong><span><i /> {labels[order.status] || 'Checking status'}</span></div>
+        <div className='number-receipt-value'>
+          <span className='number-country-mark' aria-hidden='true'><Globe2 /></span>
+          <div><strong>{displayPhone(order.phoneNumber)}</strong><small>{order.serviceName || order.serviceCode}{order.countryName && <> · {order.countryName}</>}</small></div>
+          {order.phoneNumber && <button className='number-copy-phone' type='button' aria-label={`Copy number ${displayPhone(order.phoneNumber)}`} onClick={() => copy(phone, order._id + '-phone')}>{copied === order._id + '-phone' ? <Check /> : <Copy />}</button>}
+        </div>
+        <div className={'number-sms-box ' + (order.smsCode ? 'received' : '')} aria-live='polite'>
+          <small>{order.smsCode ? 'YOUR OTP CODE' : 'SMS INBOX'}</small>
+          <strong>{order.smsCode || (order.status === 'refunded' ? 'Canceled — no code received' : 'Waiting for SMS…')}</strong>
+          {!order.smsCode && isActive && <span>We’ll place the code here automatically as soon as it arrives.</span>}
+        </div>
         {order.statusMessage && <p className='number-notice'>{order.statusMessage}</p>}
         {order.status === 'submission_review' && <p>Your reservation is awaiting confirmation. Contact support using the reference under Order details.</p>}
-        {order.canCancel && <div className='number-cancel-row'><p>{seconds > 0 ? `Cancellation available in ${countdown}.` : 'No SMS yet? Cancel for a full wallet refund once cancellation is confirmed.'}</p><button type='button' disabled={seconds > 0 || Boolean(busyId)} onClick={() => cancelOrder(order)}>{busyId === order._id ? <><LoaderCircle className='spin' /> Checking…</> : 'Cancel & refund'}</button></div>}
+        {isActive && <div className='number-wait-timer'><Clock3 /><span>{seconds > 0 ? countdown : 'Ready to cancel'}</span></div>}
+        {isActive && <div className='number-card-actions'>
+          <button className='number-copy-otp' type='button' disabled={!order.smsCode} onClick={() => copy(order.smsCode, copyKey)}>{copied === copyKey ? <Check /> : <Copy />} {copied === copyKey ? 'OTP copied' : 'Copy OTP'}</button>
+          {order.canCancel && <button className='number-cancel-button' type='button' disabled={seconds > 0 || Boolean(busyId)} onClick={() => cancelOrder(order)}>{busyId === order._id ? <><LoaderCircle className='spin' /> Canceling…</> : <><Trash2 /> Cancel</>}</button>}
+        </div>}
+        {order.canCancel && <p className='number-cancel-help'>{seconds > 0 ? 'You can cancel if no SMS arrives when the timer ends.' : 'Cancel now for a full wallet refund once the cancellation is confirmed.'}</p>}
         {order.status === 'refunded' && <p className='number-refund-note'>{money(order.sellingPriceKobo)} returned to your wallet.</p>}
         <details><summary>Order details</summary><dl><div><dt>Order reference</dt><dd>{order._id}</dd></div><div><dt>Paid</dt><dd>{money(order.sellingPriceKobo)}</dd></div><div><dt>Purchased</dt><dd>{new Date(order.createdAt).toLocaleString()}</dd></div></dl></details>
       </article>
