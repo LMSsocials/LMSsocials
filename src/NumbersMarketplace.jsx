@@ -180,8 +180,8 @@ export default function NumbersMarketplace({ userId }) {
     {status === 'ready' && <div className='number-purchase-shell'><div className='number-order-grid'>
       <div className='number-picker'>
         <div className='number-server-note'><CheckCircle2 /><span><strong>{servers.find((item) => item.id === serverId).label} selected</strong><small>Exact price confirmed before you buy</small></span></div>
-        <SearchSelect label='Country' value={countryId} options={countries} disabled={purchasing || Boolean(pendingRequest)} placeholder='Select country…' searchPlaceholder='Search countries…' onChange={(value) => changeSelection(() => { setCountryId(value); setServiceCode('') })} />
-        <SearchSelect label='Service' value={serviceCode} options={services} disabled={!countryId || purchasing || Boolean(pendingRequest)} placeholder='Select service…' searchPlaceholder='Search services…' onChange={(value) => changeSelection(() => setServiceCode(value))} />
+        <SearchSelect label='Select country' value={countryId} options={countries} disabled={purchasing || Boolean(pendingRequest)} placeholder='Select country…' searchPlaceholder='Search countries…' onChange={(value) => changeSelection(() => { setCountryId(value); setServiceCode('') })} />
+        <SearchSelect label='Select service' value={serviceCode} options={services} disabled={!countryId || purchasing || Boolean(pendingRequest)} placeholder='Select service…' searchPlaceholder='Search services…' onChange={(value) => changeSelection(() => setServiceCode(value))} />
         <div className='number-match'><ShieldCheck /><span><strong>Choose your number tier</strong><small>Preferred suppliers are used when available, with in-stock fallback to keep selections available. SMS speed and delivery are not guaranteed.</small></span></div>
       </div>
       <aside className={'number-checkout ' + (selected ? 'selected' : '')}>
@@ -191,11 +191,11 @@ export default function NumbersMarketplace({ userId }) {
           {quoteError && quoteState === 'error' && <p role='alert' className='number-notice error'>{quoteError}</p>}
           {quote && <><div className='number-availability'><i /> {quote.quality === 'gold' ? 'Gold option available' : quote.quality === 'silver' ? 'Silver option available' : 'Budget option available'}</div><div className='number-total'><span><small>Total price</small><strong>{money(quote.priceKobo / 100)}</strong></span><button type='button' onClick={purchaseNumber} disabled={purchasing || expired || Boolean(pendingRequest)}><ShoppingCart /> {purchasing ? 'Purchasing…' : 'Buy number'}</button></div></>}
           {(expired || quoteState === 'error') && <button className='number-refresh-quote' type='button' disabled={purchasing || Boolean(pendingRequest)} onClick={() => setQuoteRefresh((value) => value + 1)}>{expired ? 'Price expired — refresh price' : 'Check price again'}</button>}
-          <p className='number-checkout-note'>Cancellation is available after two minutes if no SMS has arrived. Your full payment is refunded when cancellation is confirmed.</p>
+          <p className='number-checkout-note'>Cancellation is available after one minute if no SMS has arrived. Your full payment is refunded when cancellation is confirmed.</p>
         </> : <div className='number-empty'><Globe2 /><strong>Build your order</strong><small>Select a country and service to see the price.</small></div>}
       </aside>
     </div></div>}
-    {purchaseMessage && <p className={'number-notice ' + (purchaseStatus === 'error' ? 'error' : '')} role='status'>{purchaseMessage}</p>}
+    {purchaseMessage && <div className={'number-alert ' + (purchaseStatus === 'error' ? 'error' : 'success')} role={purchaseStatus === 'error' ? 'alert' : 'status'}>{purchaseStatus === 'error' ? <MessageSquareText /> : <CheckCircle2 />}<span><strong>{purchaseStatus === 'success' ? 'Number purchased successfully.' : 'Purchase update'}</strong> {purchaseMessage}</span></div>}
     <NumberInbox refreshKey={inboxRefresh} />
   </section>
 }

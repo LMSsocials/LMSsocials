@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Clock3, Copy, Globe2, LoaderCircle, MessageSquareText, RefreshCw, Trash2 } from 'lucide-react'
+import { Check, CheckCircle2, Clock3, Copy, Globe2, Info, LoaderCircle, MessageSquareText, RefreshCw, Trash2, X } from 'lucide-react'
 
 const money = (kobo) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 2 }).format(Number(kobo || 0) / 100)
 const labels = { active: 'Waiting for SMS', completed: 'Code received', refunded: 'Refunded', cancel_pending: 'Cancellation pending', cancel_confirmed: 'Refund processing', submission_review: 'Awaiting confirmation', debit_reserved: 'Reserving your number' }
@@ -15,10 +15,12 @@ export default function NumberInbox({ refreshKey }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [messageTone, setMessageTone] = useState('info')
   const [busyId, setBusyId] = useState('')
   const [copied, setCopied] = useState('')
   const [now, setNow] = useState(Date.now())
   const [showAll, setShowAll] = useState(false)
+  const [confirmOrder, setConfirmOrder] = useState(null)
   const responseVersion = useRef(0)
   const cancelBusy = useRef(false)
 
@@ -58,9 +60,11 @@ export default function NumberInbox({ refreshKey }) {
   async function cancelOrder(order) {
     if (cancelBusy.current) return
     cancelBusy.current = true
+    setConfirmOrder(null)
     ++responseVersion.current
     setBusyId(order._id)
     setMessage('')
+    setMessageTone('info')
     try {
       const response = await fetch('/api/number-orders', {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
@@ -71,7 +75,11 @@ export default function NumberInbox({ refreshKey }) {
       if (typeof payload.balance === 'number') window.dispatchEvent(new CustomEvent('wallet-balance', { detail: payload.balance }))
       if (!response.ok) throw new Error(payload.message || 'Unable to cancel this number')
       setMessage(payload.message)
-    } catch (err) { setMessage(err.message || 'Cancellation could not be confirmed. Check the order status before trying again.') }
+      setMessageTone(payload.order?.status === 'refunded' ? 'success' : 'info')
+    } catch (err) {
+      setMessage(err.message || 'Cancellation could not be confirmed. Check the order status before trying again.')
+      setMessageTone('error')
+    }
     finally { cancelBusy.current = false; setBusyId(''); await loadOrders() }
   }
 
@@ -83,9 +91,10 @@ export default function NumberInbox({ refreshKey }) {
     <header><div><span>YOUR NUMBERS</span><h3 id='number-inbox-title'>Numbers & SMS codes</h3><p>Your orders stay here when you refresh. SMS status updates automatically.</p></div><button type='button' onClick={() => loadOrders()} disabled={Boolean(busyId)} aria-label='Refresh number status'><RefreshCw /> Refresh</button></header>
     {loading && <p role='status'><LoaderCircle className='spin' /> Loading your numbers…</p>}
     {error && <p className='number-notice error' role='alert'>{error}</p>}
-    {message && <p className='number-notice' role='status'>{message}</p>}
+    {message && <div className={'number-alert ' + messageTone} role={messageTone === 'error' ? 'alert' : 'status'}>{messageTone === 'success' ? <CheckCircle2 /> : messageTone === 'error' ? <MessageSquareText /> : <Info />}<span>{message}</span><button type='button' aria-label='Dismiss notification' onClick={() => setMessage('')}><X /></button></div>}
     {!loading && !orders.length && !error && <div className='number-inbox-empty'><MessageSquareText /><p>Your purchased number and its SMS code will appear here.</p></div>}
     {active.length > 0 && <div className='number-inbox-group-title'><span>ACTIVE NUMBERS</span><small><i /> Checking for new SMS</small></div>}
+    {active.some((order) => order.status === 'active') && <div className='number-alert info' role='status'><Info /><span><strong>Your number is ready.</strong> If no SMS arrives, you can cancel it after one minute.</span></div>}
     <div className='number-inbox-list'>{visible.map((order, index) => {
       const cancelAt = new Date(order.cancelAvailableAt).getTime()
       const seconds = Number.isFinite(cancelAt) ? Math.max(0, Math.ceil((cancelAt - now) / 1000)) : 0
@@ -111,7 +120,7 @@ export default function NumberInbox({ refreshKey }) {
         {isActive && <div className='number-wait-timer'><Clock3 /><span>{seconds > 0 ? countdown : 'Ready to cancel'}</span></div>}
         {isActive && <div className='number-card-actions'>
           <button className='number-copy-otp' type='button' disabled={!order.smsCode} onClick={() => copy(order.smsCode, copyKey)}>{copied === copyKey ? <Check /> : <Copy />} {copied === copyKey ? 'OTP copied' : 'Copy OTP'}</button>
-          {order.canCancel && <button className='number-cancel-button' type='button' disabled={seconds > 0 || Boolean(busyId)} onClick={() => cancelOrder(order)}>{busyId === order._id ? <><LoaderCircle className='spin' /> Canceling…</> : <><Trash2 /> Cancel</>}</button>}
+          {order.canCancel && <button className='number-cancel-button' type='button' disabled={seconds > 0 || Boolean(busyId)} onClick={() => setConfirmOrder(order)}>{busyId === order._id ? <><LoaderCircle className='spin' /> Canceling…</> : <><Trash2 /> Cancel</>}</button>}
         </div>}
         {order.canCancel && <p className='number-cancel-help'>{seconds > 0 ? 'You can cancel if no SMS arrives when the timer ends.' : 'Cancel now for a full wallet refund once the cancellation is confirmed.'}</p>}
         {order.status === 'refunded' && <p className='number-refund-note'>{money(order.sellingPriceKobo)} returned to your wallet.</p>}
@@ -119,5 +128,13 @@ export default function NumberInbox({ refreshKey }) {
       </article>
     })}</div>
     {past.length > 10 && <button className='number-history-toggle' type='button' onClick={() => setShowAll((value) => !value)}>{showAll ? 'Show fewer past orders' : 'Show all recent orders'}</button>}
+    {confirmOrder && <div className='number-confirm-backdrop' role='presentation' onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirmOrder(null) }}>
+      <div className='number-confirm-dialog' role='alertdialog' aria-modal='true' aria-labelledby='number-confirm-title' aria-describedby='number-confirm-description' onKeyDown={(event) => { if (event.key === 'Escape') setConfirmOrder(null) }}>
+        <span className='number-confirm-icon'><Trash2 /></span>
+        <h4 id='number-confirm-title'>Cancel this number?</h4>
+        <p id='number-confirm-description'>Are you sure you want to cancel <strong>{displayPhone(confirmOrder.phoneNumber)}</strong>? You will no longer receive an SMS on it. Your wallet will be refunded after cancellation is confirmed.</p>
+        <div><button type='button' autoFocus onClick={() => setConfirmOrder(null)}>Keep number</button><button className='confirm-cancel' type='button' onClick={() => cancelOrder(confirmOrder)}><Trash2 /> Yes, cancel number</button></div>
+      </div>
+    </div>}
   </section>
 }

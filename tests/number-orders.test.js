@@ -100,8 +100,10 @@ test('SMS parsing preserves leading zeros and recognizes a previous delivered co
 })
 
 test('Public order excludes supplier costs and lock state', () => {
-  const order = publicNumberOrder({ _id: 'a', createdAt: new Date(), status: 'active', sellingPriceKobo: 100, providerPriceUsd: 0.01, syncToken: 'hidden' })
+  const createdAt = new Date()
+  const order = publicNumberOrder({ _id: 'a', createdAt, status: 'active', sellingPriceKobo: 100, providerPriceUsd: 0.01, syncToken: 'hidden' })
   assert.equal(order.canCancel, true)
+  assert.equal(new Date(order.cancelAvailableAt).getTime() - createdAt.getTime(), 60000)
   assert.equal(order.providerPriceUsd, undefined)
   assert.equal(order.syncToken, undefined)
   assert.equal(publicNumberOrder({ _id: 'a', createdAt: new Date(), status: 'active', smsCode: '0001' }).canCancel, false)
@@ -220,7 +222,7 @@ scenario('Concurrent cancellations serialize into one supplier request and one c
   assert.equal(calls, 1)
 })
 
-scenario('Two-minute cooldown prevents early provider cancellation', async () => {
+scenario('One-minute cooldown prevents early provider cancellation', async () => {
   const args = await fixture({ createdAt: new Date() })
   await syncNumberOrder({ ...args, cancel: true, provider: { readNumberStatus: waiting, cancelProviderNumber: () => assert.fail('Too early') } })
   assert.equal((await outcome(args)).balance, 100000)
