@@ -12,6 +12,7 @@ const MarketplaceLoading = () => <section className='dash-catalog'><div classNam
 const LogsMarketplace = dynamic(() => import('./LogsMarketplace'), { loading: MarketplaceLoading })
 const BoostMarketplace = dynamic(() => import('./BoostMarketplace'), { loading: MarketplaceLoading })
 const NumbersMarketplace = dynamic(() => import('./NumbersMarketplace'), { loading: MarketplaceLoading })
+const NumberInbox = dynamic(() => import('./NumberInbox'), { loading: MarketplaceLoading })
 const FormatMarketplace = dynamic(() => import('./FormatMarketplace'), { loading: MarketplaceLoading })
 const EsimMarketplace = dynamic(() => import('./EsimMarketplace'), { loading: MarketplaceLoading })
 const ToolsMarketplace = dynamic(() => import('./ToolsMarketplace'), { loading: MarketplaceLoading })
@@ -247,6 +248,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   const unreadNotificationCount = orders.filter((order) => !seenNotificationKeys.includes(notificationKey(order))).length
   const hasUnreadNotifications = unreadNotificationCount > 0
   const deliveredOrders = orders.filter((order) => deliveredStatuses.has(String(order.status).toLowerCase())).length
+  const nonNumberOrders = orders.filter((order) => order.type !== 'Number')
 
   function toggleNotifications() {
     const nextOpen = !notificationOpen
@@ -445,9 +447,10 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
           {isOrdersPage && <aside className='dash-activity order-history-page' id='orders'>
             <div className='activity-head'><div><span>ALL ORDERS</span><h2>{orders.length ? `${orders.length} purchase${orders.length === 1 ? '' : 's'}` : 'Activity starts here'}</h2></div></div>
             <p>{ordersState === 'error' ? 'We could not load your orders. Refresh to try again.' : orders.length ? 'Your latest purchases appear first.' : 'Completed and active orders will appear here.'}</p>
+            <NumberInbox />
             <div className='activity-list'>
               {ordersState === 'loading' && <div className='activity-empty'><LoaderCircle className='spin' /><strong>Loading orders</strong><span>Checking your latest activity.</span></div>}
-              {ordersState === 'success' && orders.map((order) => <article className={order.code ? 'has-access-code' : ''} key={`${order.type}-${order.id}`}><i className={deliveredStatuses.has(String(order.status).toLowerCase()) ? 'delivered' : 'pending'}>{deliveredStatuses.has(String(order.status).toLowerCase()) ? <PackageCheck /> : <Clock3 />}</i><span><b>{order.type}: {order.item}</b><small>{orderStatus(order.status)} · {orderDate(order.createdAt)}{order.type === 'Log' ? ` · Qty ${order.quantity}` : ''}</small>{order.code && <div className='order-history-access'><em>YOUR ACCESS DETAILS</em><code>{order.code}</code><button type='button' onClick={() => copyOrderCode(order)}>{copiedOrderId === order.id ? <Check /> : <Copy />}{copiedOrderId === order.id ? 'Copied' : 'Copy'}</button></div>}</span></article>)}
+              {ordersState === 'success' && nonNumberOrders.map((order) => <article className={order.code ? 'has-access-code' : ''} key={`${order.type}-${order.id}`}><i className={deliveredStatuses.has(String(order.status).toLowerCase()) ? 'delivered' : 'pending'}>{deliveredStatuses.has(String(order.status).toLowerCase()) ? <PackageCheck /> : <Clock3 />}</i><span><b>{order.type}: {order.item}</b><small>{orderStatus(order.status)} · {orderDate(order.createdAt)}{order.type === 'Log' ? ` · Qty ${order.quantity}` : ''}</small>{order.code && <div className='order-history-access'><em>YOUR ACCESS DETAILS</em><code>{order.code}</code><button type='button' onClick={() => copyOrderCode(order)}>{copiedOrderId === order.id ? <Check /> : <Copy />}{copiedOrderId === order.id ? 'Copied' : 'Copy'}</button></div>}</span></article>)}
               {ordersState === 'success' && !orders.length && <div className='activity-empty'><Clock3 /><strong>No orders yet</strong><span>Your purchases will appear here.</span></div>}
               {ordersState === 'error' && <div className='activity-empty'><Clock3 /><strong>Orders unavailable</strong><span>Please refresh the page to try again.</span></div>}
             </div>

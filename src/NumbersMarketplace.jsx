@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, CheckCircle2, ChevronDown, Clock3, Globe2, LoaderCircle, MessageSquareText, Search, Server, ShieldCheck, ShoppingCart, Smartphone } from 'lucide-react'
-import NumberInbox from './NumberInbox'
 import ServicePromoBanner from './ServicePromoBanner'
 
 const servers = [
@@ -52,7 +51,6 @@ export default function NumbersMarketplace({ userId }) {
   const [quote, setQuote] = useState(null)
   const [quoteError, setQuoteError] = useState('')
   const [quoteRefresh, setQuoteRefresh] = useState(0)
-  const [inboxRefresh, setInboxRefresh] = useState(0)
   const [now, setNow] = useState(Date.now())
   const [pendingRequest, setPendingRequest] = useState(null)
   const purchaseBusy = useRef(false)
@@ -128,13 +126,12 @@ export default function NumbersMarketplace({ userId }) {
         try { sessionStorage.removeItem(storageKey) } catch { /* Storage may be disabled. */ }
       }
       if (typeof payload.balance === 'number') window.dispatchEvent(new CustomEvent('wallet-balance', { detail: payload.balance }))
-      setInboxRefresh((value) => value + 1)
       if (!response.ok) {
         if (payload.refreshQuote) { setQuote(null); setQuoteRefresh((value) => value + 1) }
         throw new Error(payload.message || 'Unable to confirm the purchase. Retry to check this same request.')
       }
       setPurchaseStatus('success')
-      setPurchaseMessage(payload.message || 'Your number is ready. Find it in Numbers & SMS codes below.')
+      setPurchaseMessage(payload.message || 'Your number is ready. Find it in Order History under Numbers & SMS codes.')
       setQuote(null)
       setQuoteRefresh((value) => value + 1)
     } catch (error) {
@@ -196,6 +193,5 @@ export default function NumbersMarketplace({ userId }) {
       </aside>
     </div></div>}
     {purchaseMessage && <div className={'number-alert ' + (purchaseStatus === 'error' ? 'error' : 'success')} role={purchaseStatus === 'error' ? 'alert' : 'status'}>{purchaseStatus === 'error' ? <MessageSquareText /> : <CheckCircle2 />}<span><strong>{purchaseStatus === 'success' ? 'Number purchased successfully.' : 'Purchase update'}</strong> {purchaseMessage}</span></div>}
-    <NumberInbox refreshKey={inboxRefresh} />
   </section>
 }
