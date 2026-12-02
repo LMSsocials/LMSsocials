@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, Copy, CircleUserRound, LoaderCircle, Minus, PackageOpen, Plus, Search, Send, ShoppingBag, X } from 'lucide-react'
 import SocialIcon from './SocialIcon'
+import { formatDeliveredCredential, isVpnDelivery } from '../lib/delivery-credentials'
 import logoImage from '../public/assets/lms-logo-clean.png'
 import editorialRed from '../public/assets/logs-editorial-red-v2.png'
 import editorialLight from '../public/assets/logs-editorial-light-v2.png'
@@ -122,6 +123,15 @@ export default function LogsMarketplace() {
   const browsingProducts = !directoryOpen || Boolean(query.trim())
 
   const pendingOrderId = completedOrder?.status === 'processing' && !completedOrder.code ? completedOrder._id : ''
+  const completedDelivery = completedOrder?.code ? formatDeliveredCredential({
+    code: completedOrder.code,
+    productTitle: completedOrder.productTitle || selectedProduct?.title,
+    brand: completedOrder.brand || selectedProduct?.category,
+  }) : ''
+  const completedVpn = isVpnDelivery({
+    productTitle: completedOrder?.productTitle || selectedProduct?.title,
+    brand: completedOrder?.brand || selectedProduct?.category,
+  })
   useEffect(() => {
     if (!pendingOrderId) return undefined
     let cancelled = false
@@ -253,10 +263,10 @@ export default function LogsMarketplace() {
           </header>
           {completedOrder ? <div className='log-delivery-body'>
             <div className='log-delivery-success'><BadgeCheck /><div><h3>Purchase successful</h3><p>Your purchased login details are displayed immediately below.</p></div></div>
-            {completedOrder.code ? <div className='log-delivery-details'>
-              <span>YOUR LOG DETAILS</span>
-              <pre>{completedOrder.code}</pre>
-              <button type='button' onClick={() => copyCode(completedOrder.code)}><Copy />{deliveryCopied ? 'Copied' : 'Copy all details'}</button>
+            {completedDelivery ? <div className={'log-delivery-details' + (completedVpn ? ' vpn-delivery-details' : '')}>
+              <span>{completedVpn ? 'YOUR VPN LOGIN' : 'YOUR LOG DETAILS'}</span>
+              <pre>{completedDelivery}</pre>
+              <button type='button' onClick={() => copyCode(completedDelivery)}><Copy />{deliveryCopied ? 'Copied' : completedVpn ? 'Copy login' : 'Copy all details'}</button>
             </div> : <div className='log-delivery-processing'><LoaderCircle className='spin' /><div><strong>Preparing your log details</strong><p>Keep this checkout open. Your details will appear here automatically as soon as delivery completes.</p></div></div>}
             {completedOrder.source === 'bulkacc' && completedOrder.code && <details className='log-login-guide log-delivery-guide' open>
               <summary>How to log in</summary>

@@ -6,6 +6,7 @@ import {
   Gem, History, LoaderCircle, LogOut, Menu, PackageCheck, Plus, ReceiptText, Send, ShieldCheck, Snowflake, Sparkles, TrendingUp, WalletCards, Wifi, Wrench, X,
 } from 'lucide-react'
 import logoImage from '../public/assets/lms-logo-clean.png'
+import { formatDeliveredCredential } from '../lib/delivery-credentials'
 
 const MarketplaceLoading = () => <section className='dash-catalog'><div className='fund-loading'><LoaderCircle className='spin' /><span>Loading marketplace...</span></div></section>
 const LogsMarketplace = dynamic(() => import('./LogsMarketplace'), { loading: MarketplaceLoading })
@@ -136,7 +137,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
       if (results.every((result) => result.status === 'rejected')) throw new Error('Unable to load orders')
       const [logs, files, numbers, boosts, esims, tools, pictures] = results.map((result) => result.status === 'fulfilled' ? result.value : [])
       const combined = [
-        ...logs.map((order) => ({ id: order._id, type: 'Log', item: order.productTitle || order.brand || 'Log product', status: order.status || 'processing', createdAt: order.createdAt, code: order.code || '', quantity: order.quantity || 1, brand: order.brand || 'Marketplace', source: order.source || 'managed', loginInstructions: order.loginInstructions || [] })),
+        ...logs.map((order) => ({ id: order._id, type: 'Log', item: order.productTitle || order.brand || 'Log product', status: order.status || 'processing', createdAt: order.createdAt, code: formatDeliveredCredential({ code: order.code, productTitle: order.productTitle, brand: order.brand }), quantity: order.quantity || 1, brand: order.brand || 'Marketplace', source: order.source || 'managed', loginInstructions: order.loginInstructions || [] })),
         ...files.map((order) => ({ id: order._id, type: 'File', item: order.title || order.fileName || 'Download', status: order.status || 'delivered', createdAt: order.createdAt })),
         ...numbers.map((order) => ({ id: order._id, type: 'Number', item: order.phoneNumber || 'Confirming number', status: order.status || 'processing', createdAt: order.createdAt, phoneNumber: order.phoneNumber || '', serviceName: order.serviceName || order.serviceCode || 'Virtual number', countryName: order.countryName || '', smsCode: order.smsCode || '', priceKobo: order.sellingPriceKobo || 0 })),
         ...boosts.map((order) => ({ id: order._id, type: 'Boosting', item: order.serviceName || 'Social media boost', status: order.status || 'pending', createdAt: order.createdAt })),

@@ -85,7 +85,8 @@ export default function NumberInbox({ refreshKey, view = 'active' }) {
 
   const active = orders.filter((order) => !['completed', 'refunded'].includes(order.status))
   const past = orders.filter((order) => ['completed', 'refunded'].includes(order.status))
-  const visible = view === 'history' ? (showAll ? past : past.slice(0, 10)) : active
+  const received = past.filter((order) => order.status === 'completed' && order.smsCode)
+  const visible = view === 'history' ? (showAll ? past : past.slice(0, 10)) : [...active, ...received.slice(0, 5)]
   const emptyMessage = view === 'history' ? 'Completed and canceled numbers will appear here.' : 'Your active number and its SMS code will appear here after purchase.'
 
   return <section className='number-inbox' aria-labelledby='number-inbox-title'>
@@ -94,9 +95,9 @@ export default function NumberInbox({ refreshKey, view = 'active' }) {
     {error && <p className='number-notice error' role='alert'>{error}</p>}
     {message && <div className={'number-alert ' + messageTone} role={messageTone === 'error' ? 'alert' : 'status'}>{messageTone === 'success' ? <CheckCircle2 /> : messageTone === 'error' ? <MessageSquareText /> : <Info />}<span>{message}</span><button type='button' aria-label='Dismiss notification' onClick={() => setMessage('')}><X /></button></div>}
     {!loading && !visible.length && !error && <div className='number-inbox-empty'><MessageSquareText /><p>{emptyMessage}</p></div>}
-    {view === 'active' && active.length > 0 && <div className='number-inbox-group-title'><span>ACTIVE NUMBERS</span><small><i /> Checking for new SMS</small></div>}
+    {view === 'active' && visible.length > 0 && <div className='number-inbox-group-title'><span>NUMBERS & RECEIVED CODES</span><small><i /> Checking for new SMS</small></div>}
     {view === 'active' && active.some((order) => order.status === 'active') && <div className='number-alert info' role='status'><Info /><span><strong>Your number is ready.</strong> If no SMS arrives, you can cancel it after one minute.</span></div>}
-    {view === 'active' && past.length > 0 && <div className='number-alert success' role='status'><CheckCircle2 /><span><strong>Finished numbers move to Order History.</strong> View received OTPs and canceled numbers there.</span><a className='number-alert-action' href='#account/orders'>Go to Order History</a></div>}
+    {view === 'active' && received.length > 0 && <div className='number-alert success' role='status'><CheckCircle2 /><span><strong>Your received OTPs stay visible below.</strong> They are also saved in Order History.</span><a className='number-alert-action' href='#account/orders'>Go to Order History</a></div>}
     <div className='number-inbox-list'>{visible.map((order) => {
       const cancelAt = new Date(order.cancelAvailableAt).getTime()
       const seconds = Number.isFinite(cancelAt) ? Math.max(0, Math.ceil((cancelAt - now) / 1000)) : 0

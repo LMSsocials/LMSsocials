@@ -31,7 +31,6 @@ import { authClient as supabase } from './lib/auth-client'
 import heroImage from '../public/assets/boosting-hero-v3.png'
 import logoImage from '../public/assets/lms-logo-clean.png'
 import socialOrbitImage from '../public/assets/social-orbit.jpg'
-import ChristmasCountdown from './ChristmasCountdown'
 
 const dashboardChunkRecoveryKey = 'lms-dashboard-chunk-recovery'
 
@@ -494,7 +493,6 @@ function App() {
             <p>Discover festive picks built to help your brand stay visible, connected, and ready for the busiest season of the year.</p>
             <button className="button primary" type="button" onClick={openSignup}>Open your Christmas hub <ArrowRight size={18} /></button>
           </div>
-          <ChristmasCountdown />
           <div className="festive-picks">
             <article><span><TrendingUp /></span><small>CREATOR GIFT</small><h3>Holiday momentum</h3><p>Keep your festive campaigns moving with reliable social growth.</p></article>
             <article><span><Globe2 /></span><small>GLOBAL GREETINGS</small><h3>Connect worldwide</h3><p>Reach more regions with international numbers ready when needed.</p></article>
