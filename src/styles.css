@@ -698,6 +698,22 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 .order-history-access button{align-self:start;display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #ded6cc;border-radius:8px;background:#fff;color:#d94147;font-size:8px;font-weight:900;cursor:pointer}
 .order-history-access button svg{width:12px;height:12px}
 @media(max-width:620px){.order-history-access{grid-template-columns:1fr}.order-history-access button{justify-self:start}.order-history-access em{grid-column:auto}}
+.order-history-page .activity-list>article{gap:14px;padding:17px 2px}
+.order-history-page .activity-list>article>span{gap:5px}
+.order-history-page .activity-list>article b{font-size:13px;white-space:normal}
+.order-history-page .activity-list>article small{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:9px;text-transform:none}
+.order-status-pill{display:inline-flex;align-items:center;width:max-content;padding:4px 8px;border-radius:999px;color:#8a651d;background:#fff3cf;font-style:normal;font-weight:800;text-transform:capitalize}
+.order-status-pill.status-delivered,.order-status-pill.status-completed{color:#267153;background:#e9f8f0}
+.order-status-pill.status-refunded,.order-status-pill.status-failed{color:#b02f3b;background:#fff0f1}
+.number-history-row .number-history-value{color:#8d857c;font-size:12px;font-weight:500;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.number-history-otp{display:flex;align-items:center;gap:9px;width:max-content;margin-top:3px;padding:7px 10px;border-radius:9px;color:#267153;background:#e9f8f0}
+.number-history-otp span{font-size:8px;font-weight:800;text-transform:uppercase}
+.number-history-otp code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;font-weight:800;letter-spacing:1.5px}
+.log-login-guide{margin-top:5px;padding:10px 12px;border:1px solid #e5ddd4;border-radius:11px;background:#fff}
+.log-login-guide summary{color:#393531;font-size:10px;font-weight:850;cursor:pointer}
+.log-login-guide ol{display:grid;gap:5px;margin:10px 0 7px;padding-left:18px;color:#655f58;font-size:9px;line-height:1.55}
+.log-login-guide p{margin:0!important;color:#8d857c!important;font-size:8px!important}
+@media(max-width:620px){.order-history-page .activity-list>article{grid-template-columns:38px minmax(0,1fr);gap:10px}.order-history-page .activity-list>article>i{width:38px;height:38px}.order-history-page .activity-list>article b{font-size:12px}.number-history-row .number-history-value{font-size:11px}}
 .dash-layout.overview .dash-services { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .dash-layout.overview .dash-services > .dash-section-title,.dash-layout.overview .dash-help { grid-column: 1/-1; }
 .dash-layout.overview .dash-services > button { min-height: 118px; margin: 0; padding: 16px; }

@@ -16,10 +16,10 @@ export async function GET() {
   const userId = new ObjectId(session.sub)
   const [tools, orders] = await Promise.all([
     database.collection('tools').find({}).sort({ createdAt: -1 }).toArray(),
-    database.collection('toolOrders').find({ userId, status: 'delivered' }, { projection: { toolId: 1, createdAt: 1 } }).toArray(),
+    database.collection('toolOrders').find({ userId }, { projection: { toolId: 1, name: 1, status: 1, priceKobo: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(100).toArray(),
   ])
-  const purchased = new Map(orders.map((order) => [String(order.toolId), order.createdAt]))
-  return NextResponse.json({ tools: tools.map((tool) => {
+  const purchased = new Map(orders.filter((order) => order.status === 'delivered').map((order) => [String(order.toolId), order.createdAt]))
+  return NextResponse.json({ orders: orders.map((order) => ({ ...order, _id: String(order._id), toolId: String(order.toolId) })), tools: tools.map((tool) => {
     const purchasedAt = purchased.get(String(tool._id))
     return { ...serializeTool(tool, { includeUrl: Boolean(purchasedAt) }), purchased: Boolean(purchasedAt), ...(purchasedAt ? { purchasedAt } : {}) }
   }) })

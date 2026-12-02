@@ -17,7 +17,7 @@ export async function GET() {
   const userId = await authenticatedUserId()
   if (!userId) return NextResponse.json({ message: 'Authentication required' }, { status: 401 })
   const database = await getDatabase()
-  const orders = await database.collection('formatOrders').find({ userId, status: 'delivered' }).sort({ createdAt: -1 }).limit(100).toArray()
+  const orders = await database.collection('formatOrders').find({ userId }).sort({ createdAt: -1 }).limit(100).toArray()
   return NextResponse.json({ orders: orders.map((order) => ({ ...order, _id: String(order._id), assetId: String(order.assetId), downloadUrl: `/api/format-download/${order._id}` })) })
 }
 

@@ -11,7 +11,6 @@ const MarketplaceLoading = () => <section className='dash-catalog'><div classNam
 const LogsMarketplace = dynamic(() => import('./LogsMarketplace'), { loading: MarketplaceLoading })
 const BoostMarketplace = dynamic(() => import('./BoostMarketplace'), { loading: MarketplaceLoading })
 const NumbersMarketplace = dynamic(() => import('./NumbersMarketplace'), { loading: MarketplaceLoading })
-const NumberInbox = dynamic(() => import('./NumberInbox'), { loading: MarketplaceLoading })
 const FormatMarketplace = dynamic(() => import('./FormatMarketplace'), { loading: MarketplaceLoading })
 const EsimMarketplace = dynamic(() => import('./EsimMarketplace'), { loading: MarketplaceLoading })
 const ToolsMarketplace = dynamic(() => import('./ToolsMarketplace'), { loading: MarketplaceLoading })
@@ -65,8 +64,8 @@ const orderSources = [
   ['/api/number-orders', (payload) => payload.orders || []],
   ['/api/boosting-orders', (payload) => payload.orders || []],
   ['/api/esim-orders', (payload) => payload.orders || []],
-  ['/api/tools', (payload) => payload.tools || []],
-  ['/api/pictures', (payload) => payload.pictures || []],
+  ['/api/tools', (payload) => payload.orders || []],
+  ['/api/pictures', (payload) => payload.orders || []],
 ]
 
 function orderDate(value) {
@@ -76,6 +75,13 @@ function orderDate(value) {
 }
 
 const orderStatus = (value) => String(value || 'processing').replaceAll('_', ' ')
+const numberHistoryStatus = (order) => {
+  if (order.smsCode || order.status === 'completed') return 'OTP received'
+  if (order.status === 'refunded') return 'OTP not received'
+  if (String(order.status).startsWith('cancel_')) return 'Cancellation pending'
+  if (order.status === 'active') return 'Waiting for OTP'
+  return 'Processing'
+}
 
 const fullNaira = (value) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(value || 0))
 
@@ -130,13 +136,13 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
       if (results.every((result) => result.status === 'rejected')) throw new Error('Unable to load orders')
       const [logs, files, numbers, boosts, esims, tools, pictures] = results.map((result) => result.status === 'fulfilled' ? result.value : [])
       const combined = [
-        ...logs.map((order) => ({ id: order._id, type: 'Log', item: order.productTitle || order.brand || 'Log product', status: order.status || 'processing', createdAt: order.createdAt, code: order.code || '', quantity: order.quantity || 1, brand: order.brand || 'Marketplace' })),
+        ...logs.map((order) => ({ id: order._id, type: 'Log', item: order.productTitle || order.brand || 'Log product', status: order.status || 'processing', createdAt: order.createdAt, code: order.code || '', quantity: order.quantity || 1, brand: order.brand || 'Marketplace', source: order.source || 'managed', loginInstructions: order.loginInstructions || [] })),
         ...files.map((order) => ({ id: order._id, type: 'File', item: order.title || order.fileName || 'Download', status: order.status || 'delivered', createdAt: order.createdAt })),
-        ...numbers.map((order) => ({ id: order._id, type: 'Number', item: order.phoneNumber || [order.countryCode || order.countryId, order.serviceCode].filter(Boolean).join(' · ') || 'Virtual number', status: order.status || 'processing', createdAt: order.createdAt })),
+        ...numbers.map((order) => ({ id: order._id, type: 'Number', item: order.phoneNumber || 'Confirming number', status: order.status || 'processing', createdAt: order.createdAt, phoneNumber: order.phoneNumber || '', serviceName: order.serviceName || order.serviceCode || 'Virtual number', countryName: order.countryName || '', smsCode: order.smsCode || '', priceKobo: order.sellingPriceKobo || 0 })),
         ...boosts.map((order) => ({ id: order._id, type: 'Boosting', item: order.serviceName || 'Social media boost', status: order.status || 'pending', createdAt: order.createdAt })),
         ...esims.map((order) => ({ id: order._id, type: 'eSIM', item: `${order.planName || 'Plan'} eSIM`, status: order.status || 'awaiting_code', createdAt: order.createdAt })),
-        ...tools.filter((tool) => tool.purchased).map((tool) => ({ id: tool._id, type: 'Tool', item: tool.name, status: 'delivered', createdAt: tool.purchasedAt })),
-        ...pictures.filter((picture) => picture.purchased).map((picture) => ({ id: picture._id, type: 'Picture', item: picture.title, status: 'delivered', createdAt: picture.purchasedAt })),
+        ...tools.map((order) => ({ id: order._id, type: 'Tool', item: order.name || 'Working tool', status: order.status || 'delivered', createdAt: order.createdAt })),
+        ...pictures.map((order) => ({ id: order._id, type: 'Picture', item: order.title || 'Working picture', status: order.status || 'delivered', createdAt: order.createdAt })),
       ].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
       setOrders(combined)
       setOrdersState('success')
@@ -246,8 +252,6 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   const notificationOrders = orders.slice(0, 5)
   const unreadNotificationCount = orders.filter((order) => !seenNotificationKeys.includes(notificationKey(order))).length
   const hasUnreadNotifications = unreadNotificationCount > 0
-  const nonNumberOrders = orders.filter((order) => order.type !== 'Number')
-
   function toggleNotifications() {
     const nextOpen = !notificationOpen
     setNotificationOpen(nextOpen)
@@ -380,7 +384,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
 
         <section className={'dash-layout ' + (isFundingPage ? 'funding-page' : isOrdersPage ? 'orders-page' : !activeService ? 'overview' : 'service-page')}>
           {!activeService && !isOrdersPage && !isFundingPage && <section className='dashboard-christmas-hub' aria-labelledby='dashboard-christmas-title'>
-            <div className='dashboard-christmas-copy'><span><Gem /> YOUR CHRISTMAS HUB</span><h2 id='dashboard-christmas-title'>Make this season your brightest yet.</h2><p>Jump into today&apos;s festive picks or explore every LMS service from your dashboard.</p><button type='button' onClick={() => { window.location.hash = '#account/boosting' }}>Explore festive pick <ArrowRight /></button></div>
+            <div className='dashboard-christmas-copy'><span><Gem /> YOUR CHRISTMAS HUB</span><h2 id='dashboard-christmas-title'>Make this season your brightest yet.</h2><p>Jump into today&apos;s festive picks or explore every LMS service from your dashboard.</p><button type='button' onClick={() => { window.location.hash = '#account/logs' }}>Explore festive pick <ArrowRight /></button></div>
             <div className='dashboard-festive-actions'>
               <button className='festive-logs' type='button' onClick={() => { window.location.hash = '#account/logs' }}><CircleUserRound /><span><small>FESTIVE PICK</small><strong>Quality logs</strong></span><ArrowRight /></button>
               <button className='festive-boosting' type='button' onClick={() => { window.location.hash = '#account/boosting' }}><TrendingUp /><span><small>BUILD MOMENTUM</small><strong>Boost account</strong></span><ArrowRight /></button>
@@ -442,10 +446,9 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
           {isOrdersPage && <aside className='dash-activity order-history-page' id='orders'>
             <div className='activity-head'><div><span>ALL ORDERS</span><h2>{orders.length ? `${orders.length} purchase${orders.length === 1 ? '' : 's'}` : 'Activity starts here'}</h2></div></div>
             <p>{ordersState === 'error' ? 'We could not load your orders. Refresh to try again.' : orders.length ? 'Your latest purchases appear first.' : 'Completed and active orders will appear here.'}</p>
-            <NumberInbox view='history' />
             <div className='activity-list'>
               {ordersState === 'loading' && <div className='activity-empty'><LoaderCircle className='spin' /><strong>Loading orders</strong><span>Checking your latest activity.</span></div>}
-              {ordersState === 'success' && nonNumberOrders.map((order) => <article className={order.code ? 'has-access-code' : ''} key={`${order.type}-${order.id}`}><i className={deliveredStatuses.has(String(order.status).toLowerCase()) ? 'delivered' : 'pending'}>{deliveredStatuses.has(String(order.status).toLowerCase()) ? <PackageCheck /> : <Clock3 />}</i><span><b>{order.type}: {order.item}</b><small>{orderStatus(order.status)} · {orderDate(order.createdAt)}{order.type === 'Log' ? ` · Qty ${order.quantity}` : ''}</small>{order.code && <div className='order-history-access'><em>YOUR ACCESS DETAILS</em><code>{order.code}</code><button type='button' onClick={() => copyOrderCode(order)}>{copiedOrderId === order.id ? <Check /> : <Copy />}{copiedOrderId === order.id ? 'Copied' : 'Copy'}</button></div>}</span></article>)}
+              {ordersState === 'success' && orders.map((order) => <article className={`${order.code ? 'has-access-code' : ''} ${order.type === 'Number' ? 'number-history-row' : ''}`} key={`${order.type}-${order.id}`}><i className={deliveredStatuses.has(String(order.status).toLowerCase()) ? 'delivered' : 'pending'}>{deliveredStatuses.has(String(order.status).toLowerCase()) ? <PackageCheck /> : <Clock3 />}</i><span><b>{order.type === 'Number' ? `${order.serviceName}${order.countryName ? ` (${order.countryName})` : ''}` : `${order.type}: ${order.item}`}</b>{order.type === 'Number' && <strong className='number-history-value'>{order.phoneNumber ? `+${String(order.phoneNumber).replace(/\D/g, '')}` : 'Number is being confirmed'}</strong>}<small><em className={`order-status-pill status-${String(order.status).toLowerCase().replaceAll('_', '-')}`}>{order.type === 'Number' ? numberHistoryStatus(order) : orderStatus(order.status)}</em> · {orderDate(order.createdAt)}{order.type === 'Log' ? ` · Qty ${order.quantity}` : ''}</small>{order.type === 'Number' && order.smsCode && <div className='number-history-otp'><span>OTP code</span><code>{order.smsCode}</code></div>}{order.code && <div className='order-history-access'><em>YOUR ACCESS DETAILS</em><code>{order.code}</code><button type='button' onClick={() => copyOrderCode(order)}>{copiedOrderId === order.id ? <Check /> : <Copy />}{copiedOrderId === order.id ? 'Copied' : 'Copy'}</button></div>}{order.type === 'Log' && order.source === 'bulkacc' && order.code && <details className='log-login-guide'><summary>How to log in</summary><ol>{order.loginInstructions.map((instruction) => <li key={instruction}>{instruction}</li>)}</ol><p>BulkAcc&apos;s delivered account information is preserved above exactly as received.</p></details>}</span></article>)}
               {ordersState === 'success' && !orders.length && <div className='activity-empty'><Clock3 /><strong>No orders yet</strong><span>Your purchases will appear here.</span></div>}
               {ordersState === 'error' && <div className='activity-empty'><Clock3 /><strong>Orders unavailable</strong><span>Please refresh the page to try again.</span></div>}
             </div>

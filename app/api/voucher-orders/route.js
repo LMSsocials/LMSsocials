@@ -10,6 +10,13 @@ import { invalidateVoucherCatalogResponse } from '../../../lib/voucher-catalog-c
 
 export const runtime = 'nodejs'
 
+const BULKACC_LOGIN_INSTRUCTIONS = [
+  'Open the website or app named in this order.',
+  'Sign in with the supplied username or email and password.',
+  'If the delivery includes a 2FA secret, recovery email, or backup code, use it only when the service asks for it.',
+  'Confirm the first sign-in before changing any account details.',
+]
+
 async function authenticatedUserId() {
   const store = await cookies()
   const payload = await verifySessionToken(store.get(SESSION_COOKIE)?.value)
@@ -21,14 +28,16 @@ export async function GET() {
   if (!userId) return NextResponse.json({ message: 'Authentication required' }, { status: 401 })
   const database = await getDatabase()
   const orderCollection = database.collection('voucherOrders')
-  let orders = await orderCollection.find({ userId, status: { $in: ['delivered', 'processing', 'supplier_reserved'] } }).sort({ createdAt: -1 }).limit(100).toArray()
+  // Purchases must remain visible when their status changes (for example, to
+  // refunded). Filtering by transient statuses made supplier orders vanish.
+  let orders = await orderCollection.find({ userId }).sort({ createdAt: -1 }).limit(100).toArray()
   const pendingBulk = orders.filter((order) => order.status === 'processing' && order.source === 'bulkacc' && order.providerOrderId)
   await Promise.all(pendingBulk.map(async (order) => {
     const code = await retrieveBulkOrder(order.providerOrderId).catch(() => '')
     if (!code) return
     await orderCollection.updateOne({ _id: order._id, status: 'processing' }, { $set: { ...encryptVoucherCode(code), status: 'delivered', deliveredAt: new Date(), updatedAt: new Date() } })
   }))
-  if (pendingBulk.length) orders = await orderCollection.find({ userId, status: { $in: ['delivered', 'processing', 'supplier_reserved'] } }).sort({ createdAt: -1 }).limit(100).toArray()
+  if (pendingBulk.length) orders = await orderCollection.find({ userId }).sort({ createdAt: -1 }).limit(100).toArray()
   const inventoryIds = orders.flatMap((order) => order.inventoryItemIds?.length ? order.inventoryItemIds : [order.inventoryItemId]).filter(Boolean)
   const items = inventoryIds.length ? await database.collection('voucherInventory').find({ _id: { $in: inventoryIds }, purchasedBy: userId }).toArray() : []
   const itemMap = new Map(items.map((item) => [String(item._id), item]))
@@ -38,8 +47,9 @@ export async function GET() {
         .map((id) => itemMap.get(String(id))).filter(Boolean)
       return {
         _id: String(order._id), productId: String(order.productId), productTitle: order.productTitle,
-        brand: order.brand, quantity: order.quantity || deliveredItems.length || 1, priceKobo: order.priceKobo, createdAt: order.createdAt, status: order.status === 'supplier_reserved' ? 'processing' : order.status,
+        brand: order.brand, source: order.source || 'managed', quantity: order.quantity || deliveredItems.length || 1, priceKobo: order.priceKobo, createdAt: order.createdAt, status: order.status === 'supplier_reserved' ? 'processing' : order.status,
         code: deliveredItems.length ? deliveredItems.map(decryptVoucherCode).join('\n') : order.encryptedCode ? decryptVoucherCode(order) : null,
+        loginInstructions: order.source === 'bulkacc' ? BULKACC_LOGIN_INSTRUCTIONS : [],
       }
     }),
   })
@@ -133,7 +143,7 @@ export async function POST(request) {
     order: {
       _id: String(orderId), productId: String(productId), productTitle: purchasedProduct.title,
       brand: purchasedProduct.brand, quantity, unitPriceKobo: purchasedProduct.priceKobo, priceKobo: totalPriceKobo, createdAt: now,
-      code: deliveredItems.map(decryptVoucherCode).join('\n'),
+      code: deliveredItems.map(decryptVoucherCode).join('\n'), source: 'managed', loginInstructions: [],
     },
     balance: balanceAfterKobo / 100,
   }, { status: 201 })
@@ -202,7 +212,7 @@ async function purchaseSupplierProduct({ userId, source, sourceId, requestId, qu
     ...(delivery.credentials ? { deliveredAt: new Date() } : {}), updatedAt: new Date(),
   } })
   return NextResponse.json({
-    order: { _id: String(orderId), productId: productReference(source, sourceId), productTitle: product.title, brand: product.category || 'Marketplace', quantity: product.quantity, unitPriceKobo: product.unitPriceKobo, priceKobo: product.priceKobo, createdAt: now, status, code: delivery.credentials || null },
+    order: { _id: String(orderId), productId: productReference(source, sourceId), productTitle: product.title, brand: product.category || 'Marketplace', source, quantity: product.quantity, unitPriceKobo: product.unitPriceKobo, priceKobo: product.priceKobo, createdAt: now, status, code: delivery.credentials || null, loginInstructions: source === 'bulkacc' ? BULKACC_LOGIN_INSTRUCTIONS : [] },
     balance: balanceAfterKobo / 100,
   }, { status: 201 })
 }

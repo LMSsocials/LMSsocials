@@ -258,6 +258,11 @@ export default function LogsMarketplace() {
               <pre>{completedOrder.code}</pre>
               <button type='button' onClick={() => copyCode(completedOrder.code)}><Copy />{deliveryCopied ? 'Copied' : 'Copy all details'}</button>
             </div> : <div className='log-delivery-processing'><LoaderCircle className='spin' /><div><strong>Preparing your log details</strong><p>Keep this checkout open. Your details will appear here automatically as soon as delivery completes.</p></div></div>}
+            {completedOrder.source === 'bulkacc' && completedOrder.code && <details className='log-login-guide log-delivery-guide' open>
+              <summary>How to log in</summary>
+              <ol>{(completedOrder.loginInstructions || []).map((instruction) => <li key={instruction}>{instruction}</li>)}</ol>
+              <p>The account information above is shown exactly as BulkAcc delivered it, including any supplier-specific notes.</p>
+            </details>}
             <button className='log-delivery-done' type='button' onClick={closeCheckout}>Close</button>
           </div> : <div className='log-checkout-body'>
             <div className='log-checkout-product'>
