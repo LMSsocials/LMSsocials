@@ -1787,6 +1787,32 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
   .auth-field-head{font-size:12px}.auth-recovery-note,.auth-message,.auth-security{font-size:11px;line-height:1.5}
   .log-checkout>header p,.log-delivery-success p,.log-delivery-processing p{font-size:11px}.log-checkout-body>label{font-size:12px}.log-checkout-error{font-size:11px}
 }
+/* Keep the seasonal banner badge clear of long marketplace eyebrows on phones. */
+@media(max-width:720px){
+  .christmas-dashboard .marketplace-feature-banner{min-height:414px;padding-top:58px}
+  .christmas-dashboard .marketplace-feature-banner:before{top:14px;right:15px;padding:7px 11px;font-size:7px;letter-spacing:1px}
+  .christmas-dashboard .marketplace-feature-copy{padding-top:0}
+}
+
+/* Mobile wallet SIM and contactless artwork. */
+.balance-sim-visual{display:none}
+@media(max-width:720px){
+  .christmas-dashboard .dash-head-stats .balance-stat:before,.christmas-dashboard .dash-head-stats .balance-stat:after{display:none}
+  .christmas-dashboard .balance-stat>.balance-sim-visual{width:132px;height:78px;position:absolute;z-index:0;right:12px;top:31px;display:block;filter:drop-shadow(0 12px 14px rgba(0,0,0,.27));transform:rotate(-3deg);pointer-events:none}
+  .christmas-dashboard .balance-stat>.balance-sim-visual:before{content:'';width:108px;height:83px;position:absolute;left:-10px;top:-10px;border-radius:50%;background:radial-gradient(circle,rgba(58,211,193,.25),rgba(239,198,93,.12) 45%,transparent 72%);filter:blur(8px)}
+  .christmas-dashboard .balance-stat>.stat-label,.christmas-dashboard .balance-stat>strong,.christmas-dashboard .balance-stat>span{max-width:calc(100% - 124px)}
+  .balance-sim-chip{width:91px;height:59px;position:absolute;left:0;top:8px;overflow:hidden;clip-path:polygon(0 0,78% 0,100% 27%,100% 100%,0 100%);border-radius:10px;background:linear-gradient(135deg,#fff4a9 0%,#d79f38 24%,#fff0a0 47%,#c47a28 68%,#f5d86f 86%,#a96825 100%);box-shadow:inset 0 0 0 2px rgba(255,251,198,.7),inset 0 -7px 13px rgba(100,50,8,.2),0 0 0 1px rgba(116,66,17,.28)}
+  .balance-sim-chip:before{content:'';position:absolute;inset:7px;border:2px solid rgba(108,61,17,.48);border-radius:7px}
+  .balance-sim-chip:after{content:'';width:31px;height:40px;position:absolute;left:29px;top:9px;border:2px solid rgba(108,61,17,.52);border-radius:7px;background:linear-gradient(145deg,rgba(255,250,190,.5),rgba(144,79,14,.12))}
+  .balance-sim-chip>i{position:absolute;z-index:1;height:2px;background:rgba(103,57,15,.5)}
+  .balance-sim-chip>i:nth-child(1),.balance-sim-chip>i:nth-child(2){width:23px;left:7px}.balance-sim-chip>i:nth-child(1){top:23px}.balance-sim-chip>i:nth-child(2){top:38px}
+  .balance-sim-chip>i:nth-child(3),.balance-sim-chip>i:nth-child(4){width:23px;right:8px}.balance-sim-chip>i:nth-child(3){top:27px}.balance-sim-chip>i:nth-child(4){top:42px}
+  .balance-contactless{width:49px;height:70px;position:absolute;left:78px;top:2px}
+  .balance-contactless>i{position:absolute;top:50%;right:0;border:3px solid transparent;border-radius:50%;transform:translateY(-50%)}
+  .balance-contactless>i:nth-child(1){width:14px;height:27px;right:17px;border-right-color:#55dfce}.balance-contactless>i:nth-child(2){width:27px;height:44px;right:8px;border-right-color:#f0c65d}.balance-contactless>i:nth-child(3){width:40px;height:62px;border-right-color:#ef7380}
+}
+@media(max-width:370px){.christmas-dashboard .balance-stat>.balance-sim-visual{right:4px;transform:scale(.86) rotate(-4deg);transform-origin:right center}.christmas-dashboard .balance-stat>.stat-label,.christmas-dashboard .balance-stat>strong,.christmas-dashboard .balance-stat>span{max-width:calc(100% - 118px)}}
+
 /* Premium live-catalogue cards for Logs. */
 .log-category-grid>button.log-category-card{--category-accent:#c93443;--category-soft:#fff0f1;min-height:126px;position:relative;isolation:isolate;overflow:hidden;grid-template-columns:64px minmax(0,1fr) 42px;gap:16px;padding:20px;border-color:color-mix(in srgb,var(--category-accent) 16%,#e9e2d9);background:linear-gradient(135deg,#fff 0%,#fff 58%,var(--category-soft) 145%);box-shadow:0 12px 32px rgba(48,40,33,.07)}
 .log-category-card:before{content:'';width:4px;position:absolute;z-index:-1;inset:18px auto 18px 0;border-radius:0 5px 5px 0;background:var(--category-accent)}.log-category-card:after{content:'';width:128px;height:128px;position:absolute;z-index:-2;right:-60px;top:-66px;border-radius:50%;background:var(--category-soft)}
