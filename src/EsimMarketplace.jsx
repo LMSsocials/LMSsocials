@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { Check, Clock3, LoaderCircle, MessageCircle, ShieldCheck, ShoppingBag, Wifi } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { Check, Clock3, LoaderCircle, MessageCircle, ShieldCheck, ShoppingBag, WalletCards, Wifi, X } from 'lucide-react'
 import MarketplaceFeatureBanner from './MarketplaceFeatureBanner'
 
 const money = (kobo) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(kobo || 0) / 100)
@@ -11,6 +12,7 @@ export default function EsimMarketplace() {
   const [state, setState] = useState('loading')
   const [buying, setBuying] = useState('')
   const [message, setMessage] = useState('')
+  const [confirmingPlan, setConfirmingPlan] = useState(null)
 
   async function load() {
     setState('loading')
@@ -31,9 +33,20 @@ export default function EsimMarketplace() {
 
   useEffect(() => { load() }, [])
 
+  useEffect(() => {
+    if (!confirmingPlan) return undefined
+    const previousOverflow = document.body.style.overflow
+    const closeOnEscape = (event) => { if (event.key === 'Escape' && !buying) setConfirmingPlan(null) }
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [buying, confirmingPlan])
+
   async function purchase(plan) {
     if (!plan.priceKobo || buying) return
-    if (!window.confirm(`Buy the ${plan.name} eSIM plan for ${money(plan.priceKobo)}? Your wallet will be debited immediately.`)) return
     setBuying(plan.id)
     setMessage('')
     try {
@@ -46,11 +59,12 @@ export default function EsimMarketplace() {
       if (!response.ok) throw new Error(payload.message || 'Purchase failed')
       setOrders((current) => [payload.order, ...current])
       window.dispatchEvent(new CustomEvent('wallet-balance', { detail: payload.balance }))
-      setMessage('Payment complete. Use the WhatsApp button below to request your eSIM QR code.')
+      setMessage('Payment successful. Your order is ready below—select Message admin to request your eSIM QR code.')
     } catch (error) {
       setMessage(error.message)
     } finally {
       setBuying('')
+      setConfirmingPlan(null)
     }
   }
 
@@ -69,7 +83,7 @@ export default function EsimMarketplace() {
         <h3>{plan.name}</h3>
         <p>{plan.description}</p>
         <strong>{plan.priceKobo ? money(plan.priceKobo) : 'Coming soon'}</strong>
-        <button type='button' disabled={!plan.priceKobo || Boolean(buying)} onClick={() => purchase(plan)}>
+        <button type='button' disabled={!plan.priceKobo || Boolean(buying)} onClick={() => setConfirmingPlan(plan)}>
           {buying === plan.id ? <LoaderCircle className='spin' /> : <ShoppingBag />}
           {plan.priceKobo ? 'Purchase plan' : 'Price not set'}
         </button>
@@ -84,5 +98,23 @@ export default function EsimMarketplace() {
         {order.contactUrl ? <a href={order.contactUrl} target='_blank' rel='noreferrer'><MessageCircle /> Message admin</a> : <em><Clock3 /> Support unavailable</em>}
       </article>)}</div>
     </section>}
+    {confirmingPlan && createPortal(<div className='esim-confirm-backdrop' role='presentation' onMouseDown={(event) => { if (event.target === event.currentTarget && !buying) setConfirmingPlan(null) }}>
+      <section className='esim-confirm-dialog' role='alertdialog' aria-modal='true' aria-labelledby='esim-confirm-title' aria-describedby='esim-confirm-description'>
+        <button className='esim-confirm-close' type='button' aria-label='Close purchase confirmation' disabled={Boolean(buying)} onClick={() => setConfirmingPlan(null)}><X /></button>
+        <span className='esim-confirm-icon'><WalletCards /></span>
+        <small>SECURE WALLET CHECKOUT</small>
+        <h2 id='esim-confirm-title'>Confirm your eSIM purchase</h2>
+        <p id='esim-confirm-description'>Review your selection before completing payment. Your wallet will only be charged after you confirm below.</p>
+        <div className='esim-confirm-summary'>
+          <div><span>Selected plan</span><strong>{confirmingPlan.name} eSIM</strong></div>
+          <div><span>Total charge</span><strong>{money(confirmingPlan.priceKobo)}</strong></div>
+        </div>
+        <div className='esim-confirm-note'><ShieldCheck /><p><strong>What happens next?</strong><span>Your paid order will appear immediately below. Use Message admin to request your eSIM QR code.</span></p></div>
+        <footer>
+          <button type='button' disabled={Boolean(buying)} onClick={() => setConfirmingPlan(null)}>Not now</button>
+          <button type='button' disabled={Boolean(buying)} onClick={() => purchase(confirmingPlan)} autoFocus>{buying ? <LoaderCircle className='spin' /> : <ShoppingBag />}{buying ? 'Processing payment…' : `Confirm payment · ${money(confirmingPlan.priceKobo)}`}</button>
+        </footer>
+      </section>
+    </div>, document.body)}
   </section>
 }

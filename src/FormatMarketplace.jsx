@@ -31,7 +31,16 @@ export default function FormatMarketplace() {
 
   useEffect(() => { load() }, [])
   const purchased = useMemo(() => new Map(orders.map((order) => [order.assetId, order])), [orders])
-  const visibleFiles = files.filter((file) => !query.trim() || `${file.title} ${file.description} ${file.fileName}`.toLowerCase().includes(query.trim().toLowerCase()))
+  const uniqueFiles = useMemo(() => {
+    const seen = new Set()
+    return files.filter((file) => {
+      const identity = `${String(file.title || '').trim().toLowerCase()}|${String(file.fileName || '').trim().toLowerCase()}|${Number(file.fileSize || 0)}`
+      if (seen.has(identity)) return false
+      seen.add(identity)
+      return true
+    })
+  }, [files])
+  const visibleFiles = uniqueFiles.filter((file) => !query.trim() || `${file.title} ${file.description} ${file.fileName}`.toLowerCase().includes(query.trim().toLowerCase()))
 
   async function purchase(file) {
     if (buying || purchased.has(file._id)) return

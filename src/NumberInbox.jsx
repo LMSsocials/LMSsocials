@@ -96,7 +96,7 @@ export default function NumberInbox({ refreshKey, view = 'active' }) {
     {message && <div className={'number-alert ' + messageTone} role={messageTone === 'error' ? 'alert' : 'status'}>{messageTone === 'success' ? <CheckCircle2 /> : messageTone === 'error' ? <MessageSquareText /> : <Info />}<span>{message}</span><button type='button' aria-label='Dismiss notification' onClick={() => setMessage('')}><X /></button></div>}
     {!loading && !visible.length && !error && <div className='number-inbox-empty'><MessageSquareText /><p>{emptyMessage}</p></div>}
     {view === 'active' && visible.length > 0 && <div className='number-inbox-group-title'><span>NUMBERS & RECEIVED CODES</span><small><i /> Checking for new SMS</small></div>}
-    {view === 'active' && active.some((order) => order.status === 'active') && <div className='number-alert info' role='status'><Info /><span><strong>Your number is ready.</strong> If no SMS arrives, you can cancel it after one minute.</span></div>}
+    {view === 'active' && active.some((order) => order.status === 'active') && <div className='number-alert info' role='status'><Info /><span><strong>Your number is ready.</strong> If no SMS arrives, you can cancel it after two minutes.</span></div>}
     {view === 'active' && received.length > 0 && <div className='number-alert success' role='status'><CheckCircle2 /><span><strong>Your received OTPs stay visible below.</strong> They are also saved in Order History.</span><a className='number-alert-action' href='#account/orders'>Go to Order History</a></div>}
     <div className='number-inbox-list'>{visible.map((order) => {
       const cancelAt = new Date(order.cancelAvailableAt).getTime()

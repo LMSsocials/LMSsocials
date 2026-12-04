@@ -82,7 +82,7 @@ export async function GET() {
   const publicProducts = products.map((product) => {
     const category = logCategory(product.category, product.brand, product.title)
     return { ...product, category, brand: product.source === 'managed' ? product.brand : category }
-  })
+  }).filter((product) => String(product.category).toLowerCase() !== 'instagram' || Number(product.stockCount) > 0)
   setVoucherCatalogResponse(LOG_PRICE_RULES_VERSION, publicProducts)
   return catalogResponse(publicProducts, 'database')
 }

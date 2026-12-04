@@ -3,8 +3,8 @@ import { normalizeBoostingTarget, parseBoostingQuantity, validateBoostingInput }
 import './boost-validation.css'
 import ServicePromoBanner from './ServicePromoBanner'
 import {
-  AlertCircle, ArrowRight, CheckCircle2, Facebook, Ghost, Hash, Instagram, Link2, Linkedin,
-  LayoutGrid, LoaderCircle, MessageCircle, Music2, Pin, Search, Send, ShoppingBag, Twitch, Youtube,
+  AlertCircle, ArrowRight, Check, CheckCircle2, ChevronDown, Facebook, Ghost, Hash, Instagram, Link2, Linkedin,
+  LayoutGrid, LoaderCircle, MessageCircle, Music2, Pin, Search, Send, ShoppingBag, Twitch, X, Youtube,
 } from 'lucide-react'
 
 const platformMeta = {
@@ -23,6 +23,7 @@ const platformMeta = {
 }
 const platformOrder = Object.keys(platformMeta)
 const money = (value) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(value)
+const PICKER_PAGE_SIZE = 60
 
 export default function BoostMarketplace() {
   const [services, setServices] = useState([])
@@ -38,6 +39,9 @@ export default function BoostMarketplace() {
   const [purchaseRequestId, setPurchaseRequestId] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const [pendingPurchase, setPendingPurchase] = useState(null)
+  const [servicePickerOpen, setServicePickerOpen] = useState(false)
+  const [pickerVisibleCount, setPickerVisibleCount] = useState(PICKER_PAGE_SIZE)
+  const [isMobileViewport, setIsMobileViewport] = useState(null)
   const purchaseBusy = useRef(false)
   const formLocked = purchaseState === 'submitting' || Boolean(pendingPurchase)
 
@@ -58,20 +62,42 @@ export default function BoostMarketplace() {
     return () => controller.abort()
   }, [])
 
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 720px)')
+    const updateViewport = () => setIsMobileViewport(media.matches)
+    updateViewport()
+    media.addEventListener('change', updateViewport)
+    return () => media.removeEventListener('change', updateViewport)
+  }, [])
+
+  useEffect(() => {
+    if (!servicePickerOpen) return undefined
+    const previousOverflow = document.body.style.overflow
+    const closeOnEscape = (event) => { if (event.key === 'Escape') setServicePickerOpen(false) }
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [servicePickerOpen])
+
   const groups = useMemo(() => platformOrder.map((name) => ({
     name,
     count: name === 'All' ? services.length : services.filter((service) => service.platform === name).length,
     ...platformMeta[name],
   })).filter((group) => group.count > 0 || status === 'loading'), [services, status])
 
-  const platformServices = selectedPlatform === 'All' ? services : services.filter((service) => service.platform === selectedPlatform)
+  const platformServices = useMemo(() => selectedPlatform === 'All' ? services : services.filter((service) => service.platform === selectedPlatform), [selectedPlatform, services])
   const categories = useMemo(() => ['All', ...new Set(platformServices.map((service) => service.category))], [platformServices])
-  const matchingServices = platformServices.filter((service) => {
+  const matchingServices = useMemo(() => {
     const search = query.trim().toLowerCase()
-    return (category === 'All' || service.category === category)
-      && (!search || service.name.toLowerCase().includes(search) || service.category.toLowerCase().includes(search))
-  }).sort((first, second) => first.pricePerThousand - second.pricePerThousand)
-  const selectedService = services.find((service) => service.id === serviceId)
+    return platformServices.filter((service) => (category === 'All' || service.category === category)
+      && (!search || service.name.toLowerCase().includes(search) || service.category.toLowerCase().includes(search)))
+      .sort((first, second) => first.pricePerThousand - second.pricePerThousand)
+  }, [category, platformServices, query])
+  const pickerServices = useMemo(() => matchingServices.slice(0, pickerVisibleCount), [matchingServices, pickerVisibleCount])
+  const selectedService = useMemo(() => services.find((service) => service.id === serviceId), [serviceId, services])
   const parsedQuantity = parseBoostingQuantity(quantity)
   const estimatedPrice = selectedService && parsedQuantity ? selectedService.pricePerThousand * parsedQuantity / 1000 : 0
 
@@ -98,6 +124,12 @@ export default function BoostMarketplace() {
     setPurchaseMessage('')
     setPurchaseRequestId('')
     setFieldErrors({})
+    setServicePickerOpen(false)
+  }
+
+  const openServicePicker = () => {
+    setPickerVisibleCount(PICKER_PAGE_SIZE)
+    setServicePickerOpen(true)
   }
 
   function editOrder(change) {
@@ -206,10 +238,14 @@ export default function BoostMarketplace() {
           </label>
           <label className='boost-select-field'>
             <span>Service</span>
-            <select id='boost-serviceId' disabled={formLocked} value={serviceId} onChange={(event) => chooseService(event.target.value)}>
+            <select className='boost-service-desktop-select' id='boost-serviceId' disabled={formLocked} value={serviceId} onChange={(event) => chooseService(event.target.value)}>
               <option value=''>Choose a service...</option>
-              {matchingServices.map((service) => <option key={service.id} value={service.id}>{service.name} — {money(service.pricePerThousand)} / 1k</option>)}
+              {isMobileViewport === false && matchingServices.map((service) => <option key={service.id} value={service.id}>{service.name} — {money(service.pricePerThousand)} / 1k</option>)}
             </select>
+            <button className='boost-mobile-service-trigger' type='button' disabled={formLocked || !matchingServices.length} aria-haspopup='dialog' aria-expanded={servicePickerOpen} onClick={openServicePicker}>
+              <span>{selectedService ? <><strong>{selectedService.name}</strong><small>{money(selectedService.pricePerThousand)} per 1,000</small></> : <><strong>Choose a service</strong><small>Tap to see all matching services</small></>}</span>
+              <ChevronDown />
+            </button>
             <small>{matchingServices.length.toLocaleString()} services available</small>
           </label>
           {selectedService && <div className='boost-order-details'>
@@ -234,6 +270,25 @@ export default function BoostMarketplace() {
             </div>}
           </div>}
         </section>
+        {servicePickerOpen && <div className='boost-service-picker-backdrop' role='presentation' onMouseDown={(event) => { if (event.target === event.currentTarget) setServicePickerOpen(false) }}>
+          <section className='boost-service-picker' role='dialog' aria-modal='true' aria-labelledby='boost-service-picker-title'>
+            <header>
+              <div><span>{selectedPlatform} services</span><h3 id='boost-service-picker-title'>Choose a boosting service</h3><p>Full service details are shown below. Scroll to compare your options.</p></div>
+              <button type='button' aria-label='Close service picker' onClick={() => setServicePickerOpen(false)}><X /></button>
+            </header>
+            <div className='boost-service-picker-list' role='listbox' aria-label='Boosting services'>
+              {pickerServices.map((service) => <button key={service.id} type='button' role='option' aria-selected={service.id === serviceId} onClick={() => chooseService(service.id)}>
+                <span className='boost-picker-check'>{service.id === serviceId ? <Check /> : null}</span>
+                <span className='boost-picker-copy'><strong>{service.name}</strong><small>{service.category} · Min {service.min.toLocaleString()} · Max {service.max.toLocaleString()}</small></span>
+                <span className='boost-picker-price'><strong>{money(service.pricePerThousand)}</strong><small>per 1,000</small></span>
+              </button>)}
+              {pickerServices.length < matchingServices.length && <button className='boost-picker-load-more' type='button' onClick={() => setPickerVisibleCount((count) => count + PICKER_PAGE_SIZE)}>
+                Show 60 more <small>{(matchingServices.length - pickerServices.length).toLocaleString()} remaining</small>
+              </button>}
+              {!matchingServices.length && <p>No services match this search and category.</p>}
+            </div>
+          </section>
+        </div>}
       </>}
     </section>
   )

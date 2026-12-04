@@ -112,8 +112,9 @@ export default function LogsMarketplace() {
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [selectedProduct, buying])
 
-  const categories = useMemo(() => Array.from(new Set(products.map((product) => product.category).filter(Boolean))).sort(), [products])
-  const visibleProducts = products.filter((product) => {
+  const catalogueProducts = useMemo(() => products.filter((product) => String(product.category).toLowerCase() !== 'instagram' || Number(product.stockCount) > 0), [products])
+  const categories = useMemo(() => Array.from(new Set(catalogueProducts.map((product) => product.category).filter(Boolean))).sort(), [catalogueProducts])
+  const visibleProducts = catalogueProducts.filter((product) => {
     const search = query.trim().toLowerCase()
     const matchesSearch = !search || `${product.title} ${product.brand} ${product.description}`.toLowerCase().includes(search)
     const matchesCategory = category === 'All' || product.category === category
@@ -127,8 +128,9 @@ export default function LogsMarketplace() {
     code: completedOrder.code,
     productTitle: completedOrder.productTitle || selectedProduct?.title,
     brand: completedOrder.brand || selectedProduct?.category,
+    source: completedOrder.source,
   }) : ''
-  const completedVpn = isVpnDelivery({
+  const completedVpn = completedOrder?.source !== 'bulkacc' && isVpnDelivery({
     productTitle: completedOrder?.productTitle || selectedProduct?.title,
     brand: completedOrder?.brand || selectedProduct?.category,
   })
@@ -233,10 +235,11 @@ export default function LogsMarketplace() {
       {message && <div className='voucher-message'>{message}</div>}
       {state === 'loading' ? <div className='logs-empty'><LoaderCircle className='spin' /><strong>Loading logs</strong></div> : !browsingProducts ? <div className='log-category-grid'>
         {categories.map((item) => {
-          const count = products.filter((product) => product.category === item).length
-          return <button key={item} type='button' onClick={() => { setCategory(item); setDirectoryOpen(false) }}>
-            <i className={`log-category-icon log-category-${item.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}><SocialIcon category={item} /></i>
-            <span><strong>{categoryLabel(item)}</strong><small>{count} product{count === 1 ? '' : 's'}</small></span>
+          const count = catalogueProducts.filter((product) => product.category === item).length
+          const categorySlug = item.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+          return <button className={`log-category-card log-category-card-${categorySlug}`} key={item} type='button' onClick={() => { setCategory(item); setDirectoryOpen(false) }}>
+            <i className={`log-category-icon log-category-${categorySlug}`}><SocialIcon category={item} /></i>
+            <span><em><i /> Available now</em><strong>{categoryLabel(item)}</strong><small>{count} product{count === 1 ? '' : 's'} in this collection</small></span>
             <b><ArrowRight /></b>
           </button>
         })}

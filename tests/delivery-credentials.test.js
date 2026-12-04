@@ -38,3 +38,28 @@ test('Non-VPN deliveries remain exactly as supplied', () => {
   const raw = 'mail@example.com|password|recovery note'
   assert.equal(formatDeliveredCredential({ code: raw, productTitle: 'Gmail account' }), raw)
 })
+
+test('Sujan TextPlus Microsoft credentials receive clear login labels', () => {
+  const raw = 'customer@outlook.com|microsoft-password'
+  assert.equal(formatDeliveredCredential({ code: raw, productTitle: 'MICROSOFT TEXTPLUS (Login Video in Telegram)', source: 'sujan' }), 'Email: customer@outlook.com\nPassword: microsoft-password')
+})
+
+test('Sujan Google-login credentials receive clear login labels', () => {
+  const raw = 'customer@gmail.com|google-password'
+  assert.equal(formatDeliveredCredential({ code: raw, productTitle: 'TEXTPLUS GOOGLE LOGIN', source: 'sujan' }), 'Email: customer@gmail.com\nPassword: google-password')
+})
+
+test('Sujan social credentials label email access and 2FA fields', () => {
+  const raw = 'social-user|social-password|mail@example.com|mail-password|JBSWY3DPEHPK3PXP'
+  assert.equal(formatDeliveredCredential({ code: raw, productTitle: 'Clone X Twitter | Hotmail | FULL 2FA', source: 'sujan' }), 'Username: social-user\nPassword: social-password\nEmail: mail@example.com\nEmail password: mail-password\n2FA secret: JBSWY3DPEHPK3PXP')
+})
+
+test('Sujan credential objects retain password and 2FA details', () => {
+  const raw = JSON.stringify({ username: 'social-user', password: 'social-password', two_factor_secret: 'JBSWY3DPEHPK3PXP' })
+  assert.equal(formatDeliveredCredential({ code: raw, productTitle: 'TikTok FULL 2FA', source: 'sujan' }), 'Username: social-user\nPassword: social-password\n2FA secret: JBSWY3DPEHPK3PXP')
+})
+
+test('BulkAcc deliveries remain exactly as supplied even for VPN products', () => {
+  const raw = '{"credentials":"Username: supplier-user\\nPassword: supplier-password","note":"keep this envelope"}'
+  assert.equal(formatDeliveredCredential({ code: raw, productTitle: 'NORD VPN', source: 'bulkacc' }), raw)
+})
