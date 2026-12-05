@@ -4,7 +4,7 @@ import './boost-validation.css'
 import ServicePromoBanner from './ServicePromoBanner'
 import {
   AlertCircle, ArrowRight, Check, CheckCircle2, ChevronDown, Facebook, Ghost, Hash, Instagram, Link2, Linkedin,
-  LayoutGrid, LoaderCircle, MessageCircle, Music2, Pin, Search, Send, ShoppingBag, Twitch, X, Youtube,
+  LayoutGrid, LoaderCircle, MessageCircle, Music2, Pin, Search, Send, ShoppingBag, Twitch, Youtube,
 } from 'lucide-react'
 
 const platformMeta = {
@@ -41,7 +41,7 @@ export default function BoostMarketplace() {
   const [pendingPurchase, setPendingPurchase] = useState(null)
   const [servicePickerOpen, setServicePickerOpen] = useState(false)
   const [pickerVisibleCount, setPickerVisibleCount] = useState(PICKER_PAGE_SIZE)
-  const [isMobileViewport, setIsMobileViewport] = useState(null)
+  const servicePickerRef = useRef(null)
   const purchaseBusy = useRef(false)
   const formLocked = purchaseState === 'submitting' || Boolean(pendingPurchase)
 
@@ -63,22 +63,16 @@ export default function BoostMarketplace() {
   }, [])
 
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 720px)')
-    const updateViewport = () => setIsMobileViewport(media.matches)
-    updateViewport()
-    media.addEventListener('change', updateViewport)
-    return () => media.removeEventListener('change', updateViewport)
-  }, [])
-
-  useEffect(() => {
     if (!servicePickerOpen) return undefined
-    const previousOverflow = document.body.style.overflow
     const closeOnEscape = (event) => { if (event.key === 'Escape') setServicePickerOpen(false) }
-    document.body.style.overflow = 'hidden'
+    const closeOnOutsidePress = (event) => {
+      if (!servicePickerRef.current?.contains(event.target)) setServicePickerOpen(false)
+    }
     window.addEventListener('keydown', closeOnEscape)
+    document.addEventListener('pointerdown', closeOnOutsidePress)
     return () => {
-      document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('pointerdown', closeOnOutsidePress)
     }
   }, [servicePickerOpen])
 
@@ -236,18 +230,35 @@ export default function BoostMarketplace() {
               {categories.map((item) => <option key={item} value={item}>{item === 'All' ? 'All categories' : item}</option>)}
             </select>
           </label>
-          <label className='boost-select-field'>
-            <span>Service</span>
+          <div className='boost-select-field' ref={servicePickerRef}>
+            <label htmlFor='boost-serviceId'>Service</label>
             <select className='boost-service-desktop-select' id='boost-serviceId' disabled={formLocked} value={serviceId} onChange={(event) => chooseService(event.target.value)}>
               <option value=''>Choose a service...</option>
-              {isMobileViewport === false && matchingServices.map((service) => <option key={service.id} value={service.id}>{service.name} — {money(service.pricePerThousand)} / 1k</option>)}
+              {matchingServices.map((service) => <option key={service.id} value={service.id}>{service.name} — {money(service.pricePerThousand)} / 1k</option>)}
             </select>
-            <button className='boost-mobile-service-trigger' type='button' disabled={formLocked || !matchingServices.length} aria-haspopup='dialog' aria-expanded={servicePickerOpen} onClick={openServicePicker}>
-              <span>{selectedService ? <><strong>{selectedService.name}</strong><small>{money(selectedService.pricePerThousand)} per 1,000</small></> : <><strong>Choose a service</strong><small>Tap to see all matching services</small></>}</span>
-              <ChevronDown />
-            </button>
+            <div className='boost-mobile-service-control'>
+              <button className='boost-mobile-service-trigger' type='button' disabled={formLocked || !matchingServices.length} aria-haspopup='listbox' aria-controls='boost-service-picker-list' aria-expanded={servicePickerOpen} onClick={openServicePicker}>
+                <span>{selectedService ? <><strong>{selectedService.name}</strong><small>{money(selectedService.pricePerThousand)} per 1,000</small></> : <><strong>Choose a service</strong><small>Tap to see all matching services</small></>}</span>
+                <ChevronDown />
+              </button>
+              {servicePickerOpen && <section className='boost-service-picker' aria-label='Choose a boosting service'>
+                <div className='boost-service-picker-list' id='boost-service-picker-list' role='listbox' aria-label='Boosting services'>
+                  <button className='boost-picker-placeholder' type='button' role='option' aria-selected={!serviceId} onClick={() => chooseService('')}>
+                    <span className='boost-picker-check'>{!serviceId ? <Check /> : null}</span>
+                    <span className='boost-picker-copy'><strong>Choose a service...</strong></span>
+                  </button>
+                  {pickerServices.map((service) => <button key={service.id} type='button' role='option' aria-selected={service.id === serviceId} onClick={() => chooseService(service.id)}>
+                    <span className='boost-picker-check'>{service.id === serviceId ? <Check /> : null}</span>
+                    <span className='boost-picker-copy'><strong>{service.name}</strong><small>{service.category} · Min {service.min.toLocaleString()} · Max {service.max.toLocaleString()}</small><b>{money(service.pricePerThousand)} / 1k</b></span>
+                  </button>)}
+                  {pickerServices.length < matchingServices.length && <button className='boost-picker-load-more' type='button' onClick={() => setPickerVisibleCount((count) => count + PICKER_PAGE_SIZE)}>
+                    Show 60 more <small>{(matchingServices.length - pickerServices.length).toLocaleString()} remaining</small>
+                  </button>}
+                </div>
+              </section>}
+            </div>
             <small>{matchingServices.length.toLocaleString()} services available</small>
-          </label>
+          </div>
           {selectedService && <div className='boost-order-details'>
             <div className='boost-selected-service'>
               <span>{selectedService.category}</span>
@@ -270,25 +281,6 @@ export default function BoostMarketplace() {
             </div>}
           </div>}
         </section>
-        {servicePickerOpen && <div className='boost-service-picker-backdrop' role='presentation' onMouseDown={(event) => { if (event.target === event.currentTarget) setServicePickerOpen(false) }}>
-          <section className='boost-service-picker' role='dialog' aria-modal='true' aria-labelledby='boost-service-picker-title'>
-            <header>
-              <div><span>{selectedPlatform} services</span><h3 id='boost-service-picker-title'>Choose a boosting service</h3><p>Full service details are shown below. Scroll to compare your options.</p></div>
-              <button type='button' aria-label='Close service picker' onClick={() => setServicePickerOpen(false)}><X /></button>
-            </header>
-            <div className='boost-service-picker-list' role='listbox' aria-label='Boosting services'>
-              {pickerServices.map((service) => <button key={service.id} type='button' role='option' aria-selected={service.id === serviceId} onClick={() => chooseService(service.id)}>
-                <span className='boost-picker-check'>{service.id === serviceId ? <Check /> : null}</span>
-                <span className='boost-picker-copy'><strong>{service.name}</strong><small>{service.category} · Min {service.min.toLocaleString()} · Max {service.max.toLocaleString()}</small></span>
-                <span className='boost-picker-price'><strong>{money(service.pricePerThousand)}</strong><small>per 1,000</small></span>
-              </button>)}
-              {pickerServices.length < matchingServices.length && <button className='boost-picker-load-more' type='button' onClick={() => setPickerVisibleCount((count) => count + PICKER_PAGE_SIZE)}>
-                Show 60 more <small>{(matchingServices.length - pickerServices.length).toLocaleString()} remaining</small>
-              </button>}
-              {!matchingServices.length && <p>No services match this search and category.</p>}
-            </div>
-          </section>
-        </div>}
       </>}
     </section>
   )

@@ -98,6 +98,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   const [fundMessage, setFundMessage] = useState('')
   const [fundAccount, setFundAccount] = useState(null)
   const [accountCopied, setAccountCopied] = useState(false)
+  const [insufficientBalanceOpen, setInsufficientBalanceOpen] = useState(false)
   const [orders, setOrders] = useState([])
   const [ordersState, setOrdersState] = useState('idle')
   const orderRequestRef = useRef(null)
@@ -219,6 +220,31 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
       window.removeEventListener('wallet-balance', updateActivity)
     }
   }, [loadOrders])
+
+  useEffect(() => {
+    const originalFetch = window.fetch
+    const walletAwareFetch = async (...args) => {
+      const response = await originalFetch(...args)
+      if (response.status === 402) setInsufficientBalanceOpen(true)
+      return response
+    }
+    window.fetch = walletAwareFetch
+    return () => {
+      if (window.fetch === walletAwareFetch) window.fetch = originalFetch
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!insufficientBalanceOpen) return undefined
+    const previousOverflow = document.body.style.overflow
+    const closeOnEscape = (event) => { if (event.key === 'Escape') setInsufficientBalanceOpen(false) }
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [insufficientBalanceOpen])
 
   useEffect(() => {
     if ((activeService && !isOrdersPage) || isFundingPage) {
@@ -457,6 +483,19 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
         </section>
         <a className='dashboard-support-fab' href='https://t.me/lurdmorrestsupport' target='_blank' rel='noreferrer' aria-label='Open LMS customer care on Telegram'><Send /></a>
       </section>
+      {insufficientBalanceOpen && <div className='wallet-alert-backdrop' role='presentation' onMouseDown={(event) => { if (event.target === event.currentTarget) setInsufficientBalanceOpen(false) }}>
+        <section className='wallet-alert-dialog' role='alertdialog' aria-modal='true' aria-labelledby='wallet-alert-title' aria-describedby='wallet-alert-description'>
+          <button className='wallet-alert-close' type='button' aria-label='Close insufficient balance message' onClick={() => setInsufficientBalanceOpen(false)}><X /></button>
+          <span className='wallet-alert-icon'><WalletCards /></span>
+          <small>PAYMENT NOT COMPLETED</small>
+          <h2 id='wallet-alert-title'>Insufficient balance</h2>
+          <p id='wallet-alert-description'><strong>Your wallet does not have enough funds for this purchase.</strong> Add money to your wallet, then try again.</p>
+          <div className='wallet-alert-actions'>
+            <button type='button' onClick={() => setInsufficientBalanceOpen(false)}>Not now</button>
+            <button type='button' onClick={() => { setInsufficientBalanceOpen(false); window.location.hash = '#account/fund' }}><WalletCards /> Fund wallet</button>
+          </div>
+        </section>
+      </div>}
     </main>
   )
 }
