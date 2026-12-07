@@ -50,7 +50,12 @@ export async function POST(request) {
   }
 
   const database = await getDatabase()
-  const user = await database.collection('users').findOne({ 'pocketfiVirtualAccount.accountNumber': accountNumber })
+  const user = await database.collection('users').findOne({
+    $or: [
+      { 'pocketfiVirtualAccount.accountNumber': accountNumber },
+      { 'pocketfiVirtualAccountHistory.accountNumber': accountNumber },
+    ],
+  })
   if (!user) return NextResponse.json({ message: 'Account not found' }, { status: 404 })
   const payments = database.collection('walletPayments')
   await payments.createIndex({ provider: 1, providerPaymentId: 1 }, { unique: true })
