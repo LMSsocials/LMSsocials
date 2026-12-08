@@ -55,9 +55,9 @@ export default function PicturesMarketplace() {
     {state === 'loading' && <div className='fund-loading'><LoaderCircle className='spin' /><span>Loading pictures...</span></div>}
     {state === 'error' && <p className='tools-empty'>{message}</p>}
     {state === 'success' && !visiblePictures.length && <div className='pictures-empty'><ImageIcon /><strong>No pictures available</strong><span>New previews will appear here when they are published.</span></div>}
-    {state === 'success' && visiblePictures.length > 0 && <div className='pictures-grid'>{visiblePictures.map((picture) => <article key={picture._id}>
+    {state === 'success' && visiblePictures.length > 0 && <div className='pictures-grid'>{visiblePictures.map((picture, index) => <article key={picture._id}>
       <button className='picture-preview' type='button' aria-label={`Preview ${picture.title}`} onClick={() => setPreviewing(picture)}><img src={picture.previewUrl} alt={`Preview of ${picture.title}`} loading='lazy' /><span><Eye /> Preview</span></button>
-      <div className='picture-copy'>{picture.purchased && <small><Check /> PURCHASED</small>}<h3>{picture.title}</h3><p>{picture.description || 'Full-quality picture download.'}</p></div>
+      <div className='picture-copy'><b className='picture-index'>{String(index + 1).padStart(2, '0')}</b>{picture.purchased && <small><Check /> PURCHASED</small>}<h3>{picture.title}</h3><p>{picture.description || 'Full-quality picture download.'}</p></div>
       <footer><strong>{picture.priceKobo ? money(picture.priceKobo) : 'Free'}</strong>{picture.purchased
         ? <a href={picture.downloadUrl} target='_blank' rel='noopener noreferrer'><ArrowDownToLine /> Download</a>
         : <button type='button' disabled={Boolean(buying)} onClick={() => purchase(picture)}>{buying === picture._id ? <LoaderCircle className='spin' /> : <ShoppingBag />} Buy picture</button>}</footer>

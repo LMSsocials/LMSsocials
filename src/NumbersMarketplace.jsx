@@ -55,6 +55,7 @@ export default function NumbersMarketplace({ userId }) {
   const [inboxRefresh, setInboxRefresh] = useState(0)
   const [now, setNow] = useState(Date.now())
   const [pendingRequest, setPendingRequest] = useState(null)
+  const [activeView, setActiveView] = useState('buy')
   const purchaseBusy = useRef(false)
   const storageKey = 'lms-number-purchase-' + userId
 
@@ -135,6 +136,7 @@ export default function NumbersMarketplace({ userId }) {
       }
       setPurchaseStatus('success')
       setPurchaseMessage(payload.message || 'Your number is ready. Find it in Numbers & SMS codes below while it waits for an OTP.')
+      setActiveView('inbox')
       setQuote(null)
       setQuoteRefresh((value) => value + 1)
     } catch (error) {
@@ -170,22 +172,27 @@ export default function NumbersMarketplace({ userId }) {
       }}
     />
     <header className='number-market-head' id='number-catalog'><div className='number-head-icon'><Smartphone /></div><div><span>FOREIGN NUMBERS</span><h2>Buy a verification number</h2><p>Choose a country and service. Receive your number and SMS code right here.</p></div><small><i /> Live inventory</small></header>
-    <div className='number-server-grid' aria-label='Number supplier selection'>
+    <nav className='number-view-tabs' aria-label='Number section views'>
+      <button type='button' className={activeView === 'buy' ? 'active' : ''} aria-current={activeView === 'buy' ? 'page' : undefined} onClick={() => setActiveView('buy')}><ShoppingCart /><span><b>Buy a number</b><small>Start a new order</small></span></button>
+      <button type='button' className={activeView === 'inbox' ? 'active' : ''} aria-current={activeView === 'inbox' ? 'page' : undefined} onClick={() => setActiveView('inbox')}><MessageSquareText /><span><b>My numbers</b><small>View numbers and OTPs</small></span></button>
+    </nav>
+    {activeView === 'buy' && <div className='number-buy-view'>
+    <div className='number-flow-heading'><span>STEP 1 OF 3</span><h3>Choose your number tier</h3><p>Pick the balance of price and supplier priority that suits you.</p></div>
+    <div className='number-server-grid' aria-label='Number tier selection'>
       {servers.map((item) => <button key={item.id} type='button' disabled={purchasing || Boolean(pendingRequest)} className={(serverId === item.id ? 'active server-live' : 'server-live') + (item.esim ? ' has-esim' : '')} onClick={() => changeSelection(() => setServerId(item.id))}><span><Server /></span><b>{item.label}</b><small>{item.note}</small>{item.esim && <i className='number-server-esim'>eSIM</i>}<em>Option {item.id}</em></button>)}
     </div>
-    <div className='number-trust-row'><span><Globe2 /><b>Global coverage</b><small>Live country inventory</small></span><span><Clock3 /><b>SMS updates</b><small>Check codes on this page</small></span><span><ShieldCheck /><b>Cancellation support</b><small>Refund after cancellation is confirmed</small></span></div>
+    <details className='number-how-it-works'><summary>How numbers, SMS and cancellations work</summary><div className='number-trust-row'><span><Globe2 /><b>Global coverage</b><small>Live country inventory</small></span><span><Clock3 /><b>SMS updates</b><small>Codes appear in My numbers</small></span><span><ShieldCheck /><b>Cancellation support</b><small>Refund after cancellation is confirmed</small></span></div></details>
     {pendingRequest && <div className='number-notice' role='status'>You have a purchase awaiting confirmation. Check it before placing another order. <button type='button' onClick={purchaseNumber} disabled={purchasing}>{purchasing ? 'Checking…' : 'Check purchase'}</button></div>}
     {status === 'loading' && <div className='number-loading'><LoaderCircle /><strong>Checking available numbers</strong></div>}
     {status === 'error' && <div className='number-loading error'><MessageSquareText /><strong>Live inventory is temporarily unavailable</strong><span>Your existing numbers are still available below.</span></div>}
     {status === 'ready' && <div className='number-purchase-shell'><div className='number-order-grid'>
       <div className='number-picker'>
-        <div className='number-server-note'><CheckCircle2 /><span><strong>{servers.find((item) => item.id === serverId).label} selected</strong><small>Exact price confirmed before you buy</small></span></div>
+        <div className='number-step-heading'><span>STEP 2 OF 3</span><strong>Choose where and what</strong><small>{servers.find((item) => item.id === serverId).label} tier selected</small></div>
         <SearchSelect label='Select country' value={countryId} options={countries} disabled={purchasing || Boolean(pendingRequest)} placeholder='Select country…' searchPlaceholder='Search countries…' onChange={(value) => changeSelection(() => { setCountryId(value); setServiceCode('') })} />
         <SearchSelect label='Select service' value={serviceCode} options={services} disabled={!countryId || purchasing || Boolean(pendingRequest)} placeholder='Select service…' searchPlaceholder='Search services…' onChange={(value) => changeSelection(() => setServiceCode(value))} />
-        <div className='number-match'><ShieldCheck /><span><strong>Choose your number tier</strong><small>Preferred suppliers are used when available, with in-stock fallback to keep selections available. SMS speed and delivery are not guaranteed.</small></span></div>
       </div>
       <aside className={'number-checkout ' + (selected ? 'selected' : '')}>
-        <span>ORDER SUMMARY</span>
+        <span>STEP 3 OF 3 - REVIEW</span>
         {selected ? <><div className='number-selection-icon'><Smartphone /></div><small>{selected.country}</small><h3>{selected.service}</h3><p>One temporary number for receiving an SMS verification code.</p>
           {quoteState === 'loading' && <p role='status'><LoaderCircle className='spin' /> Checking supplier and price…</p>}
           {quoteError && quoteState === 'error' && <p role='alert' className='number-notice error'>{quoteError}</p>}
@@ -195,7 +202,8 @@ export default function NumbersMarketplace({ userId }) {
         </> : <div className='number-empty'><Globe2 /><strong>Build your order</strong><small>Select a country and service to see the price.</small></div>}
       </aside>
     </div></div>}
+    </div>}
     {purchaseMessage && <div className={'number-alert ' + (purchaseStatus === 'error' ? 'error' : 'success')} role={purchaseStatus === 'error' ? 'alert' : 'status'}>{purchaseStatus === 'error' ? <MessageSquareText /> : <CheckCircle2 />}<span><strong>{purchaseStatus === 'success' ? 'Number purchased successfully.' : 'Purchase update'}</strong> {purchaseMessage}</span></div>}
-    <NumberInbox refreshKey={inboxRefresh} view='active' />
+    {activeView === 'inbox' && <div className='number-inbox-shell'><NumberInbox refreshKey={inboxRefresh} view='active' /></div>}
   </section>
 }
