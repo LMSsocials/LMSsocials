@@ -4,10 +4,14 @@ const nextConfig = {
     qualities: [60, 75],
   },
   async rewrites() {
-    const apiOrigin = process.env.LOCAL_API_PROXY_ORIGIN || process.env.AUTH_SITE_URL || 'https://www.lmssocials.com'
+    const apiOrigin = process.env.LOCAL_API_PROXY_ORIGIN
     if (process.env.NODE_ENV !== 'development') return []
 
-    // Keep the UI local while using the deployed API when Atlas is blocked.
+    // Only proxy when explicitly requested. Falling back to the deployed site
+    // breaks local API routes (including admin pricing) and can also cause
+    // local auth cookies to be sent to the wrong origin.
+    if (!apiOrigin) return []
+
     return {
       beforeFiles: [{
         source: '/api/:path*',
