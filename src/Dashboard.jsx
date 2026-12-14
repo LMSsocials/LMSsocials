@@ -333,7 +333,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
             </div>
             <div className='dash-mobile-menu-scroll'>
               <button className={!activeService && !isOrdersPage && !isFundingPage ? 'active' : ''} onClick={() => { window.location.hash = '#account'; setMobileMenuOpen(false) }}><Grid2X2 /> Dashboard</button>
-              <button className={isFundingPage ? 'active' : ''} onClick={openFunding}><WalletCards /> Fund wallet</button>
+              <button className={'fund-wallet-link ' + (isFundingPage ? 'active' : '')} onClick={openFunding}><WalletCards /> Fund wallet</button>
               <div className='dash-menu-group'>SERVICES</div>
               <button onClick={() => { window.location.hash = '#account/boosting'; setMobileMenuOpen(false) }}><TrendingUp /> Boost account</button>
               <button className={activeService === 'numbers' ? 'active' : ''} onClick={() => { window.location.hash = '#account/numbers'; setMobileMenuOpen(false) }}><Globe2 /> Foreign numbers</button>
