@@ -1268,12 +1268,12 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
     background-size:200% 100%!important;
     border-color:#176448!important;
     box-shadow:0 8px 18px rgba(23,100,72,.24),inset 0 1px 0 rgba(255,255,255,.24)!important;
-    animation:fund-wallet-glow 2.2s ease-in-out infinite;
+    animation:fund-wallet-blink 1.15s ease-in-out infinite;
   }
 }
-@keyframes fund-wallet-glow{
-  0%,100%{background-position:0 0;box-shadow:0 8px 18px rgba(23,100,72,.24),inset 0 1px 0 rgba(255,255,255,.24)!important}
-  50%{background-position:100% 0;box-shadow:0 8px 22px rgba(35,139,99,.34),0 0 0 4px rgba(35,139,99,.12),inset 0 1px 0 rgba(255,255,255,.24)!important}
+@keyframes fund-wallet-blink{
+  0%,100%{opacity:1;background-position:0 0;box-shadow:0 8px 18px rgba(23,100,72,.24),inset 0 1px 0 rgba(255,255,255,.24)!important}
+  50%{opacity:.45;background-position:100% 0;box-shadow:0 8px 22px rgba(35,139,99,.34),0 0 0 4px rgba(35,139,99,.12),inset 0 1px 0 rgba(255,255,255,.24)!important}
 }
 @media(prefers-reduced-motion:reduce){.dash-nav-links .dash-mobile-menu-scroll > .fund-wallet-link{animation:none}}
 
