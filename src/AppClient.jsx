@@ -566,7 +566,7 @@ function App() {
           <span className="kicker">YOUR CHRISTMAS GROWTH STORY</span>
           <h2>Make the season<br /><em>bright & busy.</em></h2>
           <p>Join thousands using LMS Socials to grow faster and connect further.</p>
-          <a className="button primary" href="mailto:hello@boostlane.co">Start your first order <ArrowRight size={18} /></a>
+            <a className="button primary" href="#login">Start your first order <ArrowRight size={18} /></a>
         </div>
       </section>
 

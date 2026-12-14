@@ -1859,6 +1859,17 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 }
 /* Keep the seasonal banner badge clear of long marketplace eyebrows on phones. */
 @media(max-width:720px){
+  .christmas-dashboard .dash-nav-links{
+    top:14px!important;
+    bottom:14px!important;
+    height:calc(100dvh - 28px)!important;
+    max-height:calc(100dvh - 28px)!important;
+    overflow:hidden!important;
+    transform:translateX(calc(-100% - 30px))!important;
+  }
+  .christmas-dashboard .dash-nav-links.open{transform:translateX(0)!important}
+}
+@media(max-width:720px){
   .christmas-dashboard .marketplace-feature-banner{min-height:414px;padding-top:58px}
   .christmas-dashboard .marketplace-feature-banner:before{top:14px;right:15px;padding:7px 11px;font-size:7px;letter-spacing:1px}
   .christmas-dashboard .marketplace-feature-copy{padding-top:0}
