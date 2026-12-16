@@ -11,6 +11,8 @@ const brandLogos = {
   SoundCloud: ['soundcloud', 'FF5500'], Roblox: ['roblox', '000000'], Twitch: ['twitch', '9146FF'],
   Yelp: ['yelp', 'D32323'], Quora: ['quora', 'B92B27'],
   OnlyFans: ['onlyfans', '00AFF0'],
+  'Facebook Dating': ['facebook', '1877F2'], Netflix: ['netflix', 'E50914'], 'Prime Video': ['primevideo', '00A8E1'],
+  'Apple Music': ['applemusic', 'FA243C'],
 }
 
 const textPlusLogo = 'https://play-lh.googleusercontent.com/a9kW-OSwOC0_au9tEr6GyVHM5WwugvvR-Yp9ftt9jxrnKr3JCWe9PHgpnzQ5_3RW1lVNhoVh2A8s7qxk7ax-9A=s0-br30'
@@ -20,6 +22,7 @@ const chatGptLogo = 'https://cdn.oaistatic.com/assets/favicon-miwirzcw.ico'
 const fallbackIcons = {
   'Google Voice': Phone, Proxy: Network, 'LMS Socials': PackageOpen, All: LayoutGrid,
   TikTok: Music2, Reddit: MessageCircle, Gmail: Mail, Email: Mail, 'X / Twitter': Send, LinkedIn: Linkedin, Discord: Gamepad2, Pinterest: Pin,
+  'Live Match': CircleUserRound,
 }
 
 function vpnProviderLogo(title) {
