@@ -421,11 +421,11 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
           </section>}
           {isFundingPage && <section className='fund-page' aria-labelledby='fund-page-account-title'>
             <article className='fund-balance-card'>
+              {fundAccount?.accountName && <div className='fund-balance-account-name'><span>ACCOUNT NAME</span><strong>{fundAccount.accountName}</strong></div>}
               <div>
                 <span><WalletCards /> AVAILABLE BALANCE</span>
                 <strong>{fullNaira(balance)}</strong>
                 <small>Ready to spend across every LMS service</small>
-                {fundAccount?.accountName && <div className='fund-balance-account-name'><span>ACCOUNT NAME</span><strong>{fundAccount.accountName}</strong></div>}
               </div>
               <i><Sparkles /></i>
             </article>

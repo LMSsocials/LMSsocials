@@ -1990,3 +1990,10 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 .fund-guide-close{position:absolute;top:17px;right:17px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #e7ded2;border-radius:50%;color:#71685f;background:#fff;cursor:pointer}.fund-guide-close svg{width:16px}
 @keyframes fundGuideFade{from{opacity:0}.to{opacity:1}}
 @media(max-width:720px){.fund-guide-trigger{min-height:150px;padding:22px;border-radius:22px}.fund-guide-trigger strong{font-size:22px}.fund-guide-backdrop{padding:14px}.fund-guide-backdrop .fund-guide-card{border-radius:22px}}
+/* Keep the account name beside the balance, on the left side of the card. */
+.christmas-dashboard .fund-balance-card{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(230px,1.7fr) auto;align-items:center;gap:28px}
+.christmas-dashboard .fund-balance-card>.fund-balance-account-name{width:auto;margin:0;padding:0;border:0;align-items:flex-start}
+.christmas-dashboard .fund-balance-card>.fund-balance-account-name span{display:block;color:rgba(255,255,255,.55);font-size:8px;letter-spacing:1.4px}
+.christmas-dashboard .fund-balance-card>.fund-balance-account-name strong{display:block;margin-top:7px;color:#fff;font-size:13px;font-weight:800;letter-spacing:0;line-height:1.35}
+.christmas-dashboard .fund-balance-card>div:not(.fund-balance-account-name){align-items:flex-start}
+@media(max-width:720px){.christmas-dashboard .fund-balance-card{grid-template-columns:minmax(0,1fr) auto;gap:15px}.christmas-dashboard .fund-balance-card>.fund-balance-account-name{grid-column:1/-1;grid-row:1}.christmas-dashboard .fund-balance-card>div:not(.fund-balance-account-name){grid-column:1;grid-row:2}}
