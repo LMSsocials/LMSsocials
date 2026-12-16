@@ -98,6 +98,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   const [fundMessage, setFundMessage] = useState('')
   const [fundAccount, setFundAccount] = useState(null)
   const [accountCopied, setAccountCopied] = useState(false)
+  const [fundGuideOpen, setFundGuideOpen] = useState(false)
   const [insufficientBalanceOpen, setInsufficientBalanceOpen] = useState(false)
   const [orders, setOrders] = useState([])
   const [ordersState, setOrdersState] = useState('idle')
@@ -420,7 +421,12 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
           </section>}
           {isFundingPage && <section className='fund-page' aria-labelledby='fund-page-account-title'>
             <article className='fund-balance-card'>
-              <div><span><WalletCards /> AVAILABLE BALANCE</span><strong>{fullNaira(balance)}</strong><small>Ready to spend across every LMS service</small></div>
+              <div>
+                <span><WalletCards /> AVAILABLE BALANCE</span>
+                <strong>{fullNaira(balance)}</strong>
+                <small>Ready to spend across every LMS service</small>
+                {fundAccount?.accountName && <div className='fund-balance-account-name'><span>ACCOUNT NAME</span><strong>{fundAccount.accountName}</strong></div>}
+              </div>
               <i><Sparkles /></i>
             </article>
             <div className='fund-page-grid'>
@@ -434,9 +440,16 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
                 </div> : <div className='fund-page-error'><strong>We couldn&apos;t prepare your account.</strong><span>{fundMessage || 'Please try again in a moment.'}</span><button type='button' onClick={loadFundingAccount}>Try again</button></div>}
                 <div className='fund-transfer-note'><ShieldCheck /><span><strong>Secure wallet funding</strong><small>Only transfers confirmed by our payment partner are credited.</small></span></div>
               </article>
-              <aside className='fund-guide-card'>
+              <button className='fund-guide-trigger' type='button' onClick={() => setFundGuideOpen(true)}>
+                <span><Sparkles /> HOW IT WORKS</span><strong>Money in. Ready to go.</strong><small>See the 3 simple steps to fund your wallet.</small><ArrowRight />
+              </button>
+            </div>
+            {fundGuideOpen && <div className='fund-guide-backdrop' role='presentation' onMouseDown={(event) => { if (event.target === event.currentTarget) setFundGuideOpen(false) }}>
+              <aside className='fund-guide-card fund-guide-carousel' role='dialog' aria-modal='true' aria-labelledby='fund-guide-title'>
+                <div className='fund-carousel-glow' aria-hidden='true' />
+                <button className='fund-guide-close' type='button' aria-label='Close how it works' onClick={() => setFundGuideOpen(false)}><X /></button>
                 <small>HOW IT WORKS</small>
-                <h2>Money in. Ready to go.</h2>
+                <h2 id='fund-guide-title'>Money in. Ready to go.</h2>
                 <div className='fund-steps'>
                   <div><b>01</b><span><strong>Copy your account</strong><small>Use the dedicated account number shown here.</small></span></div>
                   <div><b>02</b><span><strong>Make a bank transfer</strong><small>Send any amount from a Nigerian banking app.</small></span></div>
@@ -444,7 +457,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
                 </div>
                 <div className='fund-help-card'><Send /><span><strong>Need help with a transfer?</strong><small>Customer care is available on Telegram.</small></span><a href='https://t.me/lurdmorrestsupport' target='_blank' rel='noreferrer'>Chat now <ArrowRight /></a></div>
               </aside>
-            </div>
+            </div>}
           </section>}
 
           {!activeService && !isOrdersPage && !isFundingPage && <aside className='dash-services' id='services'>
