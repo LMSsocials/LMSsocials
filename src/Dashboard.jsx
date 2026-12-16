@@ -194,6 +194,10 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
     return () => window.clearInterval(timer)
   }, [showWelcomeOffer, onCloseWelcomeOffer])
 
+  useEffect(() => {
+    if (isFundingPage) setFundGuideOpen(true)
+  }, [isFundingPage])
+
   function openOrderHistory() {
     setMobileMenuOpen(false)
     setNotificationOpen(false)
