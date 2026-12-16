@@ -38,6 +38,7 @@ function vpnProviderLogo(title) {
 export default function SocialIcon({ category, title }) {
   if (category === 'TextPlus') return <img className='social-logo' src={textPlusLogo} alt='' aria-hidden='true' loading='lazy' />
   if (category === 'NextPlus') return <img className='social-logo' src={nextPlusLogo} alt='' aria-hidden='true' loading='lazy' />
+  if (category === 'Prime Video') return <img className='social-logo' src='https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/primevideo.svg' alt='' aria-hidden='true' loading='lazy' />
   if (category === 'Grok AI') return <img className='social-logo' src='/assets/grok-logomark.svg' alt='' aria-hidden='true' />
   if (category === 'ChatGPT') return <img className='social-logo' src={chatGptLogo} alt='' aria-hidden='true' loading='lazy' />
   const providerLogo = category === 'VPN' ? vpnProviderLogo(title) : null
