@@ -33,6 +33,8 @@ const requestId = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Ma
 
 function categoryLabel(item) {
   if (item === 'All') return 'All available logs'
+  if (item === 'Facebook Dating') return 'Facebook Dating'
+  if (item === 'Streaming & Entertainment') return 'Streaming & Entertainment'
   if (item === 'Proxy') return 'Mobile Proxies'
   if (item === 'Google Voice') return 'Google Voice Accounts'
   if (/accounts?|proxies/i.test(item)) return item
