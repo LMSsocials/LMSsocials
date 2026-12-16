@@ -249,16 +249,30 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   }, [])
 
   useEffect(() => {
-    if (!insufficientBalanceOpen) return undefined
-    const previousOverflow = document.body.style.overflow
+    const overlayOpen = notificationOpen || fundGuideOpen || insufficientBalanceOpen || showWelcomeOffer
+    if (!overlayOpen) return undefined
+    const scrollY = window.scrollY
+    const previous = {
+      overflow: document.body.style.overflow,
+      position: document.body.style.position,
+      top: document.body.style.top,
+      width: document.body.style.width,
+    }
     const closeOnEscape = (event) => { if (event.key === 'Escape') setInsufficientBalanceOpen(false) }
     document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', closeOnEscape)
+    document.body.style.position = 'fixed'
+    document.body.style.top = `-${scrollY}px`
+    document.body.style.width = '100%'
+    if (insufficientBalanceOpen) window.addEventListener('keydown', closeOnEscape)
     return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', closeOnEscape)
+      document.body.style.overflow = previous.overflow
+      document.body.style.position = previous.position
+      document.body.style.top = previous.top
+      document.body.style.width = previous.width
+      if (insufficientBalanceOpen) window.removeEventListener('keydown', closeOnEscape)
+      window.scrollTo(0, scrollY)
     }
-  }, [insufficientBalanceOpen])
+  }, [notificationOpen, fundGuideOpen, insufficientBalanceOpen, showWelcomeOffer])
 
   useEffect(() => {
     if ((activeService && !isOrdersPage) || isFundingPage) {
