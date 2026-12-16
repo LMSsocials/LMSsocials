@@ -299,6 +299,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   function openFunding() {
     setMobileMenuOpen(false)
     setNotificationOpen(false)
+    setFundGuideOpen(true)
     window.location.hash = '#account/fund'
   }
 
