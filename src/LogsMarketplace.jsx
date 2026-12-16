@@ -35,6 +35,7 @@ function categoryLabel(item) {
   if (item === 'All') return 'All available logs'
   if (item === 'Facebook Dating') return 'Facebook Dating'
   if (item === 'Streaming & Entertainment') return 'Streaming & Entertainment'
+  if (['Netflix', 'Prime Video', 'Apple Music', 'Live Match'].includes(item)) return item
   if (item === 'Proxy') return 'Mobile Proxies'
   if (item === 'Google Voice') return 'Google Voice Accounts'
   if (/accounts?|proxies/i.test(item)) return item
