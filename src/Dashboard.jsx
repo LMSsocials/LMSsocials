@@ -55,6 +55,15 @@ const serviceMeta = {
   admin: { label: 'Admin uploads', icon: ShieldCheck },
 }
 const serviceOrder = ['boosting', 'numbers', 'logs', 'format', 'esim', 'tools', 'pictures']
+const festiveServiceCopy = {
+  boosting: ['BOOSTING', 'Social Boosting', 'Build momentum with reliable engagement.', 'Fast delivery'],
+  logs: ['ACCOUNTS', 'Quality Logs', 'Find carefully sourced digital accounts.', 'Verified quality'],
+  numbers: ['GLOBAL', 'Foreign Numbers', 'Get access to international numbers.', 'Multiple countries'],
+  format: ['FILES', 'Buy Format', 'Get ready-to-use digital files.', 'Instant delivery'],
+  esim: ['CONNECTIVITY', 'eSIM Plans', 'Stay connected with flexible eSIM access.', 'Flexible plans'],
+  tools: ['TOOLS', 'Working Tools', 'Useful tools for your everyday workflow.', 'Ready to use'],
+  pictures: ['CREATIVE', 'Working Pictures', 'Explore useful visual assets and pictures.', 'Quality assets'],
+}
 const deliveredStatuses = new Set(['delivered', 'completed'])
 const notificationKey = (order) => order ? `${order.type}:${order.id}:${order.status}` : ''
 const noop = () => {}
@@ -419,9 +428,11 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
           {!activeService && !isOrdersPage && !isFundingPage && <section className='dashboard-christmas-hub' aria-labelledby='dashboard-christmas-title'>
             <div className='dashboard-christmas-copy'><span><Gem /> YOUR CHRISTMAS HUB</span><h2 id='dashboard-christmas-title'>Make this season your brightest yet.</h2><p>Jump into today&apos;s festive picks or explore every LMS service from your dashboard.</p><button type='button' onClick={() => { window.location.hash = '#account/logs' }}>Explore festive pick <ArrowRight /></button></div>
             <div className='dashboard-festive-actions'>
-              <button className='festive-logs' type='button' onClick={() => { window.location.hash = '#account/logs' }}><CircleUserRound /><span><small>FESTIVE PICK</small><strong>Quality logs</strong></span><ArrowRight /></button>
-              <button className='festive-boosting' type='button' onClick={() => { window.location.hash = '#account/boosting' }}><TrendingUp /><span><small>BUILD MOMENTUM</small><strong>Boost account</strong></span><ArrowRight /></button>
-              <button className='festive-numbers' type='button' onClick={() => { window.location.hash = '#account/numbers' }}><Globe2 /><span><small>GO GLOBAL</small><strong>Foreign numbers</strong></span><ArrowRight /></button>
+              {serviceOrder.map((key) => {
+                const Icon = serviceMeta[key].icon
+                const [eyebrow, title, description, footer] = festiveServiceCopy[key]
+                return <button key={key} className={`festive-${key}`} type='button' onClick={() => { window.location.hash = '#account/' + key }}><Icon /><span><small>{eyebrow}</small><strong>{title}</strong><em>{description}</em><b>{footer}</b></span><ArrowRight /></button>
+              })}
             </div>
           </section>}
           {isFundingPage && <section className='fund-page' aria-labelledby='fund-page-account-title'>

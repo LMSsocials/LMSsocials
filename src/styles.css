@@ -1998,3 +1998,13 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 .christmas-dashboard .fund-balance-card>.fund-balance-account-name{grid-column:2;grid-row:1;align-items:flex-start}
 .christmas-dashboard .fund-balance-card>div:not(.fund-balance-account-name){grid-column:1;grid-row:1;align-items:flex-start}
 @media(max-width:720px){.christmas-dashboard .fund-balance-card{grid-template-columns:minmax(0,1.35fr) minmax(105px,.85fr) auto;gap:12px;padding-inline:18px}.christmas-dashboard .fund-balance-card>.fund-balance-account-name{grid-column:2;grid-row:1}.christmas-dashboard .fund-balance-card>div:not(.fund-balance-account-name){grid-column:1;grid-row:1}.christmas-dashboard .fund-balance-card>i{grid-column:3;grid-row:1}.christmas-dashboard .fund-balance-card>.fund-balance-account-name strong{overflow-wrap:anywhere}.christmas-dashboard .fund-balance-card>div:not(.fund-balance-account-name) strong{font-size:31px}}
+/* Expanded dashboard service showcase */
+.dashboard-festive-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dashboard-festive-actions button{min-height:108px;align-content:center}
+.dashboard-festive-actions button span em,.dashboard-festive-actions button span b{display:none}
+.dashboard-festive-actions .festive-format>svg:first-child{background:#bd2639}
+.dashboard-festive-actions .festive-esim>svg:first-child{color:#423207;background:#f0c65d}
+.dashboard-festive-actions .festive-tools>svg:first-child{background:#287761}
+.dashboard-festive-actions .festive-pictures>svg:first-child{background:#bd2639}
+@media(max-width:1050px){.dashboard-festive-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.dashboard-festive-actions{grid-template-columns:1fr}.dashboard-festive-actions button{min-height:72px}.dashboard-festive-actions button span em{display:block;color:rgba(255,255,255,.62);font-size:8px;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dashboard-festive-actions button span b{display:block;margin-top:2px;color:#f0c65d;font-size:7px}}
