@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import {
   ArrowLeft, ArrowRight, Bell, Building2, Check, CircleUserRound, Clock3, Copy, FileText, Globe2, Grid2X2, ImageIcon,
-  Gem, History, LoaderCircle, LogOut, Menu, PackageCheck, Plus, ReceiptText, Send, ShieldCheck, Snowflake, Sparkles, TrendingUp, WalletCards, Wifi, Wrench, X,
+  Gem, History, LoaderCircle, LogOut, Menu, Moon, PackageCheck, Plus, ReceiptText, Send, ShieldCheck, Snowflake, Sparkles, Sun, TrendingUp, WalletCards, Wifi, Wrench, X,
 } from 'lucide-react'
 import logoImage from '../public/assets/lms-logo-clean.png'
 import { formatDeliveredCredential } from '../lib/delivery-credentials'
@@ -101,6 +101,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   const isOrdersPage = page === 'orders'
   const isFundingPage = page === 'fund'
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [darkMode, setDarkMode] = useState(false)
   const user = session.user
   const [balance, setBalance] = useState(Number(user.balance || 0))
   const [fundState, setFundState] = useState('idle')
@@ -131,6 +132,12 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   })
   const name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Customer'
   const firstName = name.trim().split(/\s+/)[0]
+  useEffect(() => {
+    try { setDarkMode(localStorage.getItem('lms-dashboard-theme') === 'dark') } catch { /* use light mode */ }
+  }, [])
+  useEffect(() => {
+    try { localStorage.setItem('lms-dashboard-theme', darkMode ? 'dark' : 'light') } catch { /* storage may be unavailable */ }
+  }, [darkMode])
   const ActiveIcon = activeService ? serviceMeta[activeService].icon : TrendingUp
   const loadOrders = useCallback(async ({ quiet = false } = {}) => {
     orderRequestRef.current?.abort()
@@ -345,7 +352,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   }
 
   return (
-    <main className='dash-page christmas-dashboard'>
+    <main className={'dash-page christmas-dashboard ' + (darkMode ? 'dark-mode' : '')}>
       <section className='dash-frame' id='dashboard'>
         <div className='dash-holiday-strip'><span><Snowflake /> LMS Christmas season</span><strong>Grow merry. Sell bright.</strong><i aria-hidden='true'>✦</i></div>
         <nav className='dash-nav'>
@@ -379,6 +386,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
             </div>
           </div>
           <div className='dash-actions'>
+            <button className='theme-toggle' type='button' aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} title={darkMode ? 'Light mode' : 'Dark mode'} onClick={() => setDarkMode((current) => !current)}>{darkMode ? <Sun /> : <Moon />}</button>
             <button className='notification-trigger' aria-label={hasUnreadNotifications ? `${unreadNotificationCount} unread notifications` : 'Notifications'} aria-controls='dashboard-notifications' aria-expanded={notificationOpen} onClick={toggleNotifications}><Bell />{hasUnreadNotifications && <span className='notification-count'>{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}</span>}</button>
             <button className='dash-avatar' title={user.email}>{name.charAt(0).toUpperCase()}</button>
             <button aria-label='Sign out' onClick={onSignOut}><LogOut /></button>

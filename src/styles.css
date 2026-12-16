@@ -2008,3 +2008,21 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 .dashboard-festive-actions .festive-pictures>svg:first-child{background:#bd2639}
 @media(max-width:1050px){.dashboard-festive-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.dashboard-festive-actions{grid-template-columns:1fr}.dashboard-festive-actions button{min-height:72px}.dashboard-festive-actions button span em{display:block;color:rgba(255,255,255,.62);font-size:8px;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dashboard-festive-actions button span b{display:block;margin-top:2px;color:#f0c65d;font-size:7px}}
+/* Dashboard light/dark theme */
+.theme-toggle{transition:color .2s ease,background .2s ease,transform .2s ease}.theme-toggle:hover{transform:rotate(-12deg)}
+.christmas-dashboard.dark-mode,.christmas-dashboard.dark-mode .dash-frame{color:#f5f1e9;background:#111816}
+.christmas-dashboard.dark-mode .dash-frame{background:radial-gradient(circle at 92% 22%,rgba(233,185,73,.11),transparent 30%),#111816}
+.christmas-dashboard.dark-mode .dash-nav{border-color:rgba(255,255,255,.1);background:rgba(22,31,28,.9);box-shadow:0 8px 24px rgba(0,0,0,.24)}
+.christmas-dashboard.dark-mode .dash-nav-links{background:rgba(255,255,255,.08)}
+.christmas-dashboard.dark-mode .dash-nav-links button{color:#b8c0ba}.christmas-dashboard.dark-mode .dash-nav-links button:hover:not(.active){color:#fff;background:rgba(255,255,255,.1)}
+.christmas-dashboard.dark-mode .dash-actions>button:not(.dash-avatar){color:#f7e9bd;background:rgba(255,255,255,.1)}.christmas-dashboard.dark-mode .dash-actions>button:hover{background:rgba(255,255,255,.18)}
+.christmas-dashboard.dark-mode .dash-head h1,.christmas-dashboard.dark-mode .dash-section-title h2,.christmas-dashboard.dark-mode .dash-service-hero h1{color:#fff}
+.christmas-dashboard.dark-mode .dash-head p,.christmas-dashboard.dark-mode .dash-service-hero p,.christmas-dashboard.dark-mode .dash-head-stats small{color:#aab7b0}
+.christmas-dashboard.dark-mode :where(.dash-services,.dash-catalog,.dash-activity,.logs-market,.boost-market,.number-market,.admin-panel,.format-market,.esim-market,.tools-market,.pictures-market){border-color:rgba(255,255,255,.1);background:rgba(24,32,29,.92);box-shadow:0 15px 45px rgba(0,0,0,.18)}
+.christmas-dashboard.dark-mode :where(.dash-services>button,.dash-product-grid article,.logs-products article,.number-picker,.number-checkout,.fund-transfer-card,.fund-guide-trigger,.tools-grid article,.pictures-market article){border-color:rgba(255,255,255,.1);color:#f4f0e7;background:#1b2421}
+.christmas-dashboard.dark-mode :where(.dash-services>button strong,.dash-product-grid h3,.logs-products h3,.tools-grid h3){color:#fff}
+.christmas-dashboard.dark-mode :where(.dash-services>button small,.dash-product-grid p,.logs-products p,.tools-grid article>p){color:#aab7b0}
+.christmas-dashboard.dark-mode .notification-panel{border-color:rgba(255,255,255,.12);background:#1b2421;color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.christmas-dashboard.dark-mode .notification-panel>header{border-color:rgba(255,255,255,.1);background:#202b27}.christmas-dashboard.dark-mode .notification-panel header button{color:#fff;background:rgba(255,255,255,.1)}
+.christmas-dashboard.dark-mode .dash-nav-links{color:#fff}.christmas-dashboard.dark-mode .fund-guide-backdrop .fund-guide-card{color:#2b2926}
+@media(max-width:720px){.christmas-dashboard.dark-mode .dash-nav-links{background:#18211e!important;border-color:rgba(255,255,255,.12)!important}.christmas-dashboard.dark-mode .dash-mobile-profile{background:#22302a;border-color:rgba(255,255,255,.1)}.christmas-dashboard.dark-mode .dash-nav-links button{color:#d5ddd7}.christmas-dashboard.dark-mode .dash-nav-links button.active{color:#ff8b88!important;background:rgba(239,85,89,.15)!important}}
