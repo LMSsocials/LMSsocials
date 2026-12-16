@@ -4,7 +4,7 @@ import { ObjectId } from 'mongodb'
 import { getDatabase, getMongoClient } from '../../../lib/mongodb'
 import { SESSION_COOKIE, verifySessionToken } from '../../../lib/auth'
 import { decryptVoucherCode, encryptVoucherCode } from '../../../lib/voucher-crypto'
-import { bulkProduct, placeBulkOrder, placeSujanOrder, retrieveBulkOrder, sujanProduct } from '../../../lib/log-providers'
+import { bulkProduct, goodluckstoreProductForOrder, placeBulkOrder, placeGoodluckstoreOrder, placeSujanOrder, retrieveBulkOrder, sujanProduct } from '../../../lib/log-providers'
 import { getSupplierPricing } from '../../../lib/supplier-pricing'
 import { invalidateVoucherCatalogResponse } from '../../../lib/voucher-catalog-cache'
 
@@ -62,7 +62,7 @@ export async function POST(request) {
   const productReference = String(body.productId || '')
   const quantity = Number(body.quantity ?? 1)
   const [source, sourceId] = productReference.includes(':') ? productReference.split(/:(.+)/) : ['managed', productReference]
-  if (!['managed', 'sujan', 'bulkacc'].includes(source) || !sourceId || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100 || !/^[a-zA-Z0-9-]{16,80}$/.test(String(body.requestId || ''))) {
+  if (!['managed', 'sujan', 'bulkacc', 'goodluckstore'].includes(source) || !sourceId || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100 || !/^[a-zA-Z0-9-]{1,80}$/.test(String(body.requestId || ''))) {
     return NextResponse.json({ message: 'Invalid purchase request' }, { status: 400 })
   }
 
@@ -153,7 +153,13 @@ async function purchaseSupplierProduct({ userId, source, sourceId, requestId, qu
   const database = await getDatabase()
   const pricing = await getSupplierPricing(database)
   let product
-  try { product = source === 'bulkacc' ? await bulkProduct(sourceId, quantity, pricing) : await sujanProduct(sourceId, pricing, quantity) }
+  try {
+    product = source === 'bulkacc'
+      ? await bulkProduct(sourceId, quantity, pricing)
+      : source === 'goodluckstore'
+        ? await goodluckstoreProductForOrder(sourceId, pricing, quantity)
+        : await sujanProduct(sourceId, pricing, quantity)
+  }
   catch (error) {
     if (error.message === 'INVALID_QUANTITY') return NextResponse.json({ message: 'Choose a valid quantity' }, { status: 400 })
     return NextResponse.json({ message: error.message === 'OUT_OF_STOCK' ? 'The requested quantity is no longer available' : 'Unable to verify supplier stock' }, { status: error.message === 'OUT_OF_STOCK' ? 409 : 502 })
@@ -194,7 +200,13 @@ async function purchaseSupplierProduct({ userId, source, sourceId, requestId, qu
   await session.endSession()
 
   let delivery
-  try { delivery = source === 'bulkacc' ? await placeBulkOrder(product) : await placeSujanOrder(product) }
+  try {
+    delivery = source === 'bulkacc'
+      ? await placeBulkOrder(product)
+      : source === 'goodluckstore'
+        ? await placeGoodluckstoreOrder(product, requestId)
+        : await placeSujanOrder(product)
+  }
   catch (error) {
     const refundSession = client.startSession()
     try {

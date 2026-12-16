@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { ObjectId } from 'mongodb'
 import { getAdminSession } from '../../../../lib/admin'
 import { getDatabase } from '../../../../lib/mongodb'
-import { bulkCatalog, bulkPricingCatalogItems, sujanCatalog } from '../../../../lib/log-providers'
+import { bulkCatalog, bulkPricingCatalogItems, goodluckstoreCatalog, sujanCatalog } from '../../../../lib/log-providers'
 import { getSupplierPricing, normalizeBoostingAdjustmentPercent, normalizeNumberMarkupPercent, supplierProductPriceKobo } from '../../../../lib/supplier-pricing'
 import { getBoostingServices } from '../../../../lib/boosting-provider.js'
 import { loadNumberOffers } from '../../../../legacy-api/number-services.js'
@@ -20,7 +20,7 @@ const serviceSummary = (item) => ({
 
 async function getLogServices(database, pricing) {
   const [cacheDocuments, managedDocuments] = await Promise.all([
-    database.collection('supplierCatalogCache').find({ source: { $in: ['bulkacc', 'sujan'] } }).toArray(),
+    database.collection('supplierCatalogCache').find({ source: { $in: ['bulkacc', 'sujan', 'goodluckstore'] } }).toArray(),
     database.collection('voucherProducts')
       .find({ isPublished: true }, { projection: { title: 1, category: 1, priceKobo: 1 } })
       .sort({ title: 1 })
@@ -55,7 +55,19 @@ async function getLogServices(database, pricing) {
       sujanItems = []
     }
   }
-  return [...managedItems, ...bulkItems, ...sujanItems].map(serviceSummary)
+  let goodluckstoreItems = (cacheBySource.get('goodluckstore') || []).map((item) => ({
+    ...item,
+    priceKobo: supplierProductPriceKobo(pricing, item._id, item.basePriceKobo ?? item.priceKobo),
+  }))
+  if (!goodluckstoreItems.length) {
+    try {
+      goodluckstoreItems = await goodluckstoreCatalog(pricing)
+    } catch (error) {
+      console.error('[admin/pricing] Goodluckstore catalog unavailable', { message: error.message })
+      goodluckstoreItems = []
+    }
+  }
+  return [...managedItems, ...bulkItems, ...sujanItems, ...goodluckstoreItems].map(serviceSummary)
     .sort((left, right) => left.category.localeCompare(right.category) || left.title.localeCompare(right.title))
 }
 

@@ -1,6 +1,6 @@
 import { after, NextResponse } from 'next/server'
 import { getDatabase } from '../../../lib/mongodb'
-import { bulkCatalog, isHiddenLogProduct, LOG_PRICE_RULES_VERSION, logCategory, mergeSupplierCatalogItems, sujanCatalog } from '../../../lib/log-providers'
+import { bulkCatalog, goodluckstoreCatalog, isHiddenLogProduct, LOG_PRICE_RULES_VERSION, logCategory, mergeSupplierCatalogItems, sujanCatalog } from '../../../lib/log-providers'
 import { normalizeSupplierPricing, supplierPricingVersion, supplierProductPriceKobo } from '../../../lib/supplier-pricing'
 import { getVoucherCatalogResponse, invalidateVoucherCatalogResponse, setVoucherCatalogResponse } from '../../../lib/voucher-catalog-cache'
 
@@ -50,14 +50,14 @@ export async function GET() {
       .sort({ stockCount: -1, createdAt: -1 })
       .limit(100)
       .toArray(),
-    database.collection('supplierCatalogCache').find({ source: { $in: ['bulkacc', 'sujan'] } }).toArray(),
+    database.collection('supplierCatalogCache').find({ source: { $in: ['bulkacc', 'sujan', 'goodluckstore'] } }).toArray(),
     database.collection('storeSettings').findOne({ _id: 'supplier-pricing' }),
   ])
   const pricing = normalizeSupplierPricing(savedPricing)
   const pricingVersion = `${supplierPricingVersion(pricing)}|rules:${LOG_PRICE_RULES_VERSION}`
 
   const cacheBySource = new Map(cacheDocuments.map((document) => [document.source, document]))
-  const loaders = { bulkacc: () => bulkCatalog(pricing), sujan: () => sujanCatalog(pricing) }
+  const loaders = { bulkacc: () => bulkCatalog(pricing), sujan: () => sujanCatalog(pricing), goodluckstore: () => goodluckstoreCatalog(pricing) }
   const supplierItems = {}
   for (const source of Object.keys(loaders)) {
     const cached = cacheBySource.get(source)
