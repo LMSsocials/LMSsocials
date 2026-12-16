@@ -450,7 +450,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
           {!activeService && !isOrdersPage && !isFundingPage && <section className='dashboard-christmas-hub' aria-labelledby='dashboard-christmas-title'>
             <div className='dashboard-christmas-copy'><span><Gem /> YOUR CHRISTMAS HUB</span><h2 id='dashboard-christmas-title'>Make this season your brightest yet.</h2><p>Jump into today&apos;s festive picks or explore every LMS service from your dashboard.</p><button type='button' onClick={() => { window.location.hash = '#account/logs' }}>Explore festive pick <ArrowRight /></button></div>
             <div className='dashboard-festive-actions'>
-              {serviceOrder.map((key) => {
+              {['logs', 'boosting', 'numbers'].map((key) => {
                 const Icon = serviceMeta[key].icon
                 const [eyebrow, title, description, footer] = festiveServiceCopy[key]
                 return <button key={key} className={`festive-${key}`} type='button' onClick={() => { window.location.hash = '#account/' + key }}><Icon /><span><small>{eyebrow}</small><strong>{title}</strong><em>{description}</em><b>{footer}</b></span><ArrowRight /></button>
