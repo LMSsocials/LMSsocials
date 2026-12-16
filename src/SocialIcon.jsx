@@ -1,4 +1,4 @@
-import { CircleUserRound, Gamepad2, LayoutGrid, Linkedin, Mail, MessageCircle, Music2, Network, PackageOpen, Phone, Pin, Send } from 'lucide-react'
+import { CircleUserRound, Gamepad2, LayoutGrid, Linkedin, Mail, MessageCircle, Music2, Network, PackageOpen, Phone, Pin, Send, Trophy, Tv } from 'lucide-react'
 
 const brandLogos = {
   Facebook: ['facebook', '1877F2'], Instagram: ['instagram', 'E4405F'], TikTok: ['tiktok', '000000'], Snapchat: ['snapchat', 'FFFC00'],
@@ -11,7 +11,7 @@ const brandLogos = {
   SoundCloud: ['soundcloud', 'FF5500'], Roblox: ['roblox', '000000'], Twitch: ['twitch', '9146FF'],
   Yelp: ['yelp', 'D32323'], Quora: ['quora', 'B92B27'],
   OnlyFans: ['onlyfans', '00AFF0'],
-  'Facebook Dating': ['facebook', '1877F2'], Netflix: ['netflix', 'E50914'], 'Prime Video': ['primevideo', '00A8E1'],
+  'Facebook Dating': ['facebook', '1877F2'], Netflix: ['netflix', 'E50914'],
   'Apple Music': ['applemusic', 'FA243C'],
 }
 
@@ -22,7 +22,7 @@ const chatGptLogo = 'https://cdn.oaistatic.com/assets/favicon-miwirzcw.ico'
 const fallbackIcons = {
   'Google Voice': Phone, Proxy: Network, 'LMS Socials': PackageOpen, All: LayoutGrid,
   TikTok: Music2, Reddit: MessageCircle, Gmail: Mail, Email: Mail, 'X / Twitter': Send, LinkedIn: Linkedin, Discord: Gamepad2, Pinterest: Pin,
-  'Live Match': CircleUserRound,
+  'Live Match': Trophy, 'Prime Video': Tv,
 }
 
 function vpnProviderLogo(title) {
