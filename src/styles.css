@@ -2013,6 +2013,8 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 .christmas-dashboard.dark-mode,.christmas-dashboard.dark-mode .dash-frame{color:#f5f1e9;background:#111816}
 .christmas-dashboard.dark-mode .dash-frame{background:radial-gradient(circle at 92% 22%,rgba(233,185,73,.11),transparent 30%),#111816}
 .christmas-dashboard.dark-mode .dash-nav{border-color:rgba(255,255,255,.1);background:rgba(22,31,28,.9);box-shadow:0 8px 24px rgba(0,0,0,.24)}
+.christmas-dashboard.dark-mode .dash-brand .logo-mark img,.christmas-dashboard.dark-mode .dash-mobile-menu-head .logo-mark img{filter:brightness(0) invert(1)}
+.christmas-dashboard.dark-mode .dash-brand .logo-word,.christmas-dashboard.dark-mode .dash-mobile-menu-head .logo-word{color:#ff8b88}
 .christmas-dashboard.dark-mode .dash-nav-links{background:rgba(255,255,255,.08)}
 .christmas-dashboard.dark-mode .dash-nav-links button{color:#b8c0ba}.christmas-dashboard.dark-mode .dash-nav-links button:hover:not(.active){color:#fff;background:rgba(255,255,255,.1)}
 .christmas-dashboard.dark-mode .dash-actions>button:not(.dash-avatar){color:#f7e9bd;background:rgba(255,255,255,.1)}.christmas-dashboard.dark-mode .dash-actions>button:hover{background:rgba(255,255,255,.18)}
