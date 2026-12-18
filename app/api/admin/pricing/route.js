@@ -139,7 +139,7 @@ export async function PATCH(request) {
   }
   const database = await getDatabase()
   const currentPricing = await getSupplierPricing(database)
-  const pricesKobo = body.mode === 'merge' ? { ...currentPricing.pricesKobo } : {}
+  const pricesKobo = (body.mode === 'merge' || hasBoostingAdjustment) ? { ...currentPricing.pricesKobo } : {}
   const managedPriceUpdates = []
   for (const [reference, value] of Object.entries(hasPrices ? submitted : {})) {
     const managedMatch = /^managed:([a-f0-9]{24})$/i.exec(reference)
@@ -175,6 +175,9 @@ export async function PATCH(request) {
   const changes = { updatedAt: now, updatedBy: admin.email }
   if (hasPrices) changes.pricesKobo = pricesKobo
   if (hasBoostingAdjustment) changes.boostingAdjustmentPercent = boostingAdjustmentPercent
+  if (hasBoostingAdjustment) {
+    changes.pricesKobo = Object.fromEntries(Object.entries(pricesKobo).filter(([reference]) => !reference.startsWith('boosting:')))
+  }
   if (hasNumberMarkup) changes.numberMarkupPercent = numberMarkupPercent
   await database.collection('storeSettings').updateOne(
     { _id: 'supplier-pricing' },

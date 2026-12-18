@@ -311,7 +311,7 @@ export default function AdminPanel() {
     if (!response.ok) { setState('error'); setMessage(payload.message || 'Unable to update boosting prices'); return }
     replacePricingServices('boosting', payload.services || [])
     setBoostingAdjustmentPercent(String(payload.boostingAdjustmentPercent ?? 0))
-    setState('success'); setMessage('Boosting percentage saved. Updated catalog and checkout prices are now active.')
+    setState('success'); setMessage('Boosting percentage saved. Fixed boosting overrides were cleared and all prices were recalculated.')
   }
 
   const saveNumberMarkup = async (event) => {
