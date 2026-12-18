@@ -92,12 +92,20 @@ export default function LogsMarketplace() {
 
   useEffect(() => {
     if (!selectedProduct) return undefined
-    const previousOverflow = document.body.style.overflow
+    const previous = { overflow: document.body.style.overflow, position: document.body.style.position, top: document.body.style.top, width: document.body.style.width }
+    const scrollY = window.scrollY
     document.body.style.overflow = 'hidden'
+    document.body.style.position = 'fixed'
+    document.body.style.top = `-${scrollY}px`
+    document.body.style.width = '100%'
     const focusFrame = window.requestAnimationFrame(() => checkoutCloseRef.current?.focus())
     return () => {
       window.cancelAnimationFrame(focusFrame)
-      document.body.style.overflow = previousOverflow
+      document.body.style.overflow = previous.overflow
+      document.body.style.position = previous.position
+      document.body.style.top = previous.top
+      document.body.style.width = previous.width
+      window.scrollTo(0, scrollY)
       checkoutReturnFocusRef.current?.focus?.()
     }
   }, [selectedProduct])
@@ -252,7 +260,7 @@ export default function LogsMarketplace() {
           <div className='voucher-products'>{section.products.map((product) => (
           <article key={product._id}>
             <div className='voucher-image'>{product.imageUrl ? <img src={product.imageUrl} alt='' /> : <SocialIcon category={product.category} title={product.title} />}</div>
-            <div className='voucher-card-copy'><span>{product.brand}</span><h3>{product.title}</h3><p>{product.description || 'Digital product delivered after checkout.'}{product.quantity > 1 ? ` Includes ${product.quantity} accounts.` : ''}</p></div>
+            <div className='voucher-card-copy'><h3>{product.title}</h3><p>{product.description || 'Digital product delivered after checkout.'}{product.quantity > 1 ? ` Includes ${product.quantity} accounts.` : ''}</p></div>
             <div className='voucher-stock'><PackageOpen /><span><strong>{product.stockCount}</strong><small>available</small></span></div>
             <footer><strong>{money(product.priceKobo)}</strong><button disabled={!product.stockCount || Boolean(buying)} onClick={() => openCheckout(product)}><ShoppingBag />{product.stockCount ? 'Buy now' : 'Sold out'} <ArrowRight /></button></footer>
           </article>

@@ -103,7 +103,7 @@ test('Public order excludes supplier costs and lock state', () => {
   const createdAt = new Date()
   const order = publicNumberOrder({ _id: 'a', createdAt, status: 'active', sellingPriceKobo: 100, providerPriceUsd: 0.01, syncToken: 'hidden' })
   assert.equal(order.canCancel, true)
-  assert.equal(new Date(order.cancelAvailableAt).getTime() - createdAt.getTime(), 120000)
+  assert.equal(new Date(order.cancelAvailableAt).getTime() - createdAt.getTime(), 600000)
   assert.equal(order.providerPriceUsd, undefined)
   assert.equal(order.syncToken, undefined)
   assert.equal(publicNumberOrder({ _id: 'a', createdAt: new Date(), status: 'active', smsCode: '0001' }).canCancel, false)
