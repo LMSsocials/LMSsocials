@@ -7,7 +7,7 @@ const money = (kobo) => new Intl.NumberFormat('en-NG', { style: 'currency', curr
 const pricingSource = (source) => ({ managed: 'LMS inventory', bulkacc: 'BulkAcc', sujan: 'Sujan Department', boosting: 'Boosting', number: 'Numbers' }[source] || source)
 const MANAGEABLE_ADMIN_EMAIL = '404peaceolowosagba@gmail.com'
 const PRICING_SECTIONS = [
-  { id: 'logs', label: 'Logs', sources: ['managed', 'bulkacc', 'sujan'] },
+  { id: 'logs', label: 'Logs', sources: ['managed', 'bulkacc', 'sujan', 'goodluckstore'] },
   { id: 'number', label: 'Numbers', sources: ['number'] },
   { id: 'boosting', label: 'Boosting', sources: ['boosting'] },
 ]
