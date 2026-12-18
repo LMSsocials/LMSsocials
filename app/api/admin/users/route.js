@@ -106,7 +106,7 @@ export async function PATCH(request) {
     return NextResponse.json({ success: true, isAdmin: body.isAdmin })
   }
 
-  if (isAdminUser(user) || String(user._id) === String(admin.sub)) return NextResponse.json({ message: 'Administrator accounts cannot be banned' }, { status: 400 })
+  if (isAdminEmail(user.email) || String(user._id) === String(admin.sub)) return NextResponse.json({ message: 'This administrator account cannot be banned' }, { status: 400 })
 
   const now = new Date()
   await users.updateOne({ _id: user._id }, {
@@ -128,7 +128,7 @@ export async function DELETE(request) {
   const user = await database.collection('users').findOne({ _id: userId }, { projection: { email: 1, isAdmin: 1 } })
   if (!user) return NextResponse.json({ message: 'User not found' }, { status: 404 })
   if (String(userId) === String(admin.sub)) return NextResponse.json({ message: 'You cannot delete your own account' }, { status: 400 })
-  if (isAdminUser(user) || isAdminEmail(user.email)) return NextResponse.json({ message: 'Administrator accounts cannot be permanently deleted' }, { status: 400 })
+  if (isAdminEmail(user.email)) return NextResponse.json({ message: 'This protected administrator account cannot be permanently deleted' }, { status: 400 })
 
   const orderCollections = ['voucherOrders', 'formatOrders', 'numberOrders', 'boostingOrders', 'esimOrders', 'toolOrders', 'pictureOrders']
   await Promise.all(orderCollections.map((name) => database.collection(name).deleteMany({ userId })))
