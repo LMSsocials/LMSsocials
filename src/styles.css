@@ -729,6 +729,8 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 .dash-services > button.active { color: white; background: #292927; }
 .dash-services > button > i { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: #292927; background: #ffd85c; }
 .dash-services > button > i svg,.dash-services > button > svg { width: 16px; }
+.dash-services > button.quick-action-logs > .quick-action-icon,.dash-services > button.quick-action-format > .quick-action-icon,.dash-services > button.quick-action-esim > .quick-action-icon,.dash-services > button.quick-action-pictures > .quick-action-icon { display: grid; visibility: visible; opacity: 1; flex: 0 0 38px; color: #fff; background: #ef5559; }
+.dash-services > button.quick-action-logs > .quick-action-icon svg,.dash-services > button.quick-action-format > .quick-action-icon svg,.dash-services > button.quick-action-esim > .quick-action-icon svg,.dash-services > button.quick-action-pictures > .quick-action-icon svg { display: block; width: 18px; height: 18px; }
 .dash-services > button > span { display: flex; flex-direction: column; gap: 3px; }
 .dash-services > button strong { font-size: 11px; }
 .dash-services > button small { color: #929088; font-size: 8px; }

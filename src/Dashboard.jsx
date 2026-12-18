@@ -495,7 +495,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
             {serviceOrder.map((key) => {
               const item = serviceMeta[key]
               const Icon = item.icon
-              return <button key={key} onClick={() => { window.location.hash = '#account/' + key }}><i><Icon /></i><span><strong>{item.label}</strong><small>{!item.hideMeta && <b>{catalog[key].length} offers</b>}<em>Tap to open</em></small></span><ArrowRight /></button>
+              return <button key={key} className={`quick-action quick-action-${key}`} onClick={() => { window.location.hash = '#account/' + key }}><i className='quick-action-icon' aria-hidden='true'><Icon /></i><span><strong>{item.label}</strong><small>{!item.hideMeta && <b>{catalog[key].length} offers</b>}<em>Tap to open</em></small></span><ArrowRight /></button>
             })}
             <div className='dash-help' id='support'><span className='telegram-support-logo'><Send /></span><div><strong>Need some help?</strong><small>Our LMS customer care team is ready on Telegram.</small></div><a href='https://t.me/lurdmorrestsupport' target='_blank' rel='noreferrer'>Chat with support</a></div>
           </aside>}
