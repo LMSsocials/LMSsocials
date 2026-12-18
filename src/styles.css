@@ -731,6 +731,7 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 .dash-services > button > i svg,.dash-services > button > svg { width: 16px; }
 .dash-services > button.quick-action-logs > .quick-action-icon,.dash-services > button.quick-action-format > .quick-action-icon,.dash-services > button.quick-action-esim > .quick-action-icon,.dash-services > button.quick-action-pictures > .quick-action-icon { display: grid; visibility: visible; opacity: 1; flex: 0 0 38px; color: #fff; background: #ef5559; }
 .dash-services > button.quick-action-logs > .quick-action-icon svg,.dash-services > button.quick-action-format > .quick-action-icon svg,.dash-services > button.quick-action-esim > .quick-action-icon svg,.dash-services > button.quick-action-pictures > .quick-action-icon svg { display: block; width: 18px; height: 18px; }
+.dash-layout.overview .dash-services > button.quick-action:nth-of-type(5) > .quick-action-icon{color:#fff;background:#287bd7}
 .dash-services > button > span { display: flex; flex-direction: column; gap: 3px; }
 .dash-services > button strong { font-size: 11px; }
 .dash-services > button small { color: #929088; font-size: 8px; }
@@ -1155,7 +1156,8 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
   .dash-layout.overview .dash-services > button.quick-action > .quick-action-icon{display:grid!important;visibility:visible!important;opacity:1!important;width:38px!important;height:38px!important;min-width:38px!important;flex:0 0 38px!important;place-items:center!important;color:#ef5559!important;background:#fff0ed!important;border-radius:12px!important}
   .dash-layout.overview .dash-services > button.quick-action > .quick-action-icon svg{display:block!important;visibility:visible!important;width:18px!important;height:18px!important;color:currentColor!important}
   .dash-layout.overview .dash-services > button.quick-action:nth-of-type(1) > .quick-action-icon,.dash-layout.overview .dash-services > button.quick-action:nth-of-type(4) > .quick-action-icon,.dash-layout.overview .dash-services > button.quick-action:nth-of-type(7) > .quick-action-icon{color:#fff!important;background:#ef5559!important}
-  .dash-layout.overview .dash-services > button.quick-action:nth-of-type(2) > .quick-action-icon,.dash-layout.overview .dash-services > button.quick-action:nth-of-type(5) > .quick-action-icon{color:#fff!important;background:#0b5f47!important}
+  .dash-layout.overview .dash-services > button.quick-action:nth-of-type(2) > .quick-action-icon{color:#fff!important;background:#0b5f47!important}
+  .dash-layout.overview .dash-services > button.quick-action:nth-of-type(5) > .quick-action-icon{color:#fff!important;background:#287bd7!important}
   .dash-layout.overview .dash-services > button.quick-action:nth-of-type(3) > .quick-action-icon,.dash-layout.overview .dash-services > button.quick-action:nth-of-type(6) > .quick-action-icon{color:#342c16!important;background:#ffd85c!important}
 }
 

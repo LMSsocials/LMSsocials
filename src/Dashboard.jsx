@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import {
-  ArrowLeft, ArrowRight, Bell, Building2, Check, CircleUserRound, Clock3, Copy, FileText, Globe2, Grid2X2, ImageIcon,
+  ArrowLeft, ArrowRight, Bell, BriefcaseBusiness, Building2, Check, CircleUserRound, Clock3, Copy, FileText, Globe2, Grid2X2, ImageIcon,
   Gem, History, LoaderCircle, LogOut, Menu, PackageCheck, Plus, ReceiptText, Send, ShieldCheck, Snowflake, Sparkles, TrendingUp, WalletCards, Wifi, Wrench, X,
 } from 'lucide-react'
 import logoImage from '../public/assets/lms-logo-clean.png'
@@ -48,7 +48,7 @@ const serviceMeta = {
   boosting: { label: 'Boost account', icon: TrendingUp },
   logs: { label: 'Buy logs', icon: CircleUserRound },
   numbers: { label: 'Foreign number', icon: Globe2 },
-  format: { label: 'Buy format', icon: FileText },
+  format: { label: 'Buy format', icon: BriefcaseBusiness },
   esim: { label: 'Buy eSIM', icon: Wifi },
   tools: { label: 'Working Tools', icon: Wrench, hideMeta: true },
   pictures: { label: 'Working Pictures', icon: ImageIcon, hideMeta: true },
