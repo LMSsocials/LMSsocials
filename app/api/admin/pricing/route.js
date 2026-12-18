@@ -143,7 +143,7 @@ export async function PATCH(request) {
   const managedPriceUpdates = []
   for (const [reference, value] of Object.entries(hasPrices ? submitted : {})) {
     const managedMatch = /^managed:([a-f0-9]{24})$/i.exec(reference)
-    if (!managedMatch && !/^(bulkacc|sujan|boosting|number):[a-zA-Z0-9:_-]{1,120}$/.test(reference)) {
+    if (!managedMatch && !/^(bulkacc|sujan|goodluckstore|boosting|number):[a-zA-Z0-9:_-]{1,120}$/.test(reference)) {
       return NextResponse.json({ message: 'A service reference is invalid' }, { status: 400 })
     }
     if (value === '' || value == null) continue
