@@ -37,10 +37,10 @@ test('Pricing cache version changes when an exact service price changes', () => 
   assert.notEqual(supplierPricingVersion(first), supplierPricingVersion(second))
 })
 
-test('Boosting percentage increases and decreases calculated prices while exact prices stay fixed', () => {
+test('Boosting percentage increases and decreases API-converted prices', () => {
   assert.equal(boostingProductPriceKobo({ boostingAdjustmentPercent: 25 }, 'boosting:123', 200000), 250000)
   assert.equal(boostingProductPriceKobo({ boostingAdjustmentPercent: -20 }, 'boosting:123', 200000), 160000)
-  assert.equal(boostingProductPriceKobo({ boostingAdjustmentPercent: 25, pricesKobo: { 'boosting:123': 300000 } }, 'boosting:123', 200000), 300000)
+  assert.equal(boostingProductPriceKobo({ boostingAdjustmentPercent: 25, pricesKobo: { 'boosting:123': 300000 } }, 'boosting:123', 200000), 250000)
 })
 
 test('Invalid boosting percentages fall back to zero', () => {
