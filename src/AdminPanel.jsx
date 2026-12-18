@@ -26,7 +26,7 @@ export default function AdminPanel() {
   const [pricingLoadedSections, setPricingLoadedSections] = useState([])
   const [pricingSection, setPricingSection] = useState('logs')
   const [pricingSearch, setPricingSearch] = useState('')
-  const [visiblePricingCount, setVisiblePricingCount] = useState(60)
+  const [visiblePricingCount, setVisiblePricingCount] = useState(10000)
   const [editingPricingId, setEditingPricingId] = useState('')
   const [editingPricingPrice, setEditingPricingPrice] = useState('')
   const [boostingAdjustmentPercent, setBoostingAdjustmentPercent] = useState('0')
