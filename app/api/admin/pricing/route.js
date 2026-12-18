@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { ObjectId } from 'mongodb'
 import { getAdminSession } from '../../../../lib/admin'
 import { getDatabase } from '../../../../lib/mongodb'
-import { bulkCatalog, bulkPricingCatalogItems, goodluckstoreCatalog, sujanCatalog } from '../../../../lib/log-providers'
+import { bulkCatalog, bulkPricingCatalogItems, goodluckstoreAdminCatalog, goodluckstoreCatalog, sujanCatalog } from '../../../../lib/log-providers'
 import { getSupplierPricing, normalizeBoostingAdjustmentPercent, normalizeNumberMarkupPercent, supplierProductPriceKobo } from '../../../../lib/supplier-pricing'
 import { getBoostingServices } from '../../../../lib/boosting-provider.js'
 import { loadNumberOffers } from '../../../../legacy-api/number-services.js'
@@ -62,7 +62,8 @@ async function getLogServices(database, pricing) {
   try {
     // Always refresh this supplier for admin pricing so newly fetched products
     // (for example Apple Music and Facebook Dating) appear immediately.
-    goodluckstoreItems = await goodluckstoreCatalog(pricing)
+    goodluckstoreItems = await goodluckstoreAdminCatalog(pricing)
+    if (!goodluckstoreItems.length) goodluckstoreItems = await goodluckstoreCatalog(pricing)
   } catch (error) {
     console.error('[admin/pricing] Goodluckstore catalog unavailable', { message: error.message })
     goodluckstoreItems = cachedGoodluckstoreItems
