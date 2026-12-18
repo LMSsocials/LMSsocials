@@ -54,17 +54,18 @@ async function getLogServices(database, pricing) {
       sujanItems = []
     }
   }
-  let goodluckstoreItems = (cacheBySource.get('goodluckstore') || []).map((item) => ({
+  const cachedGoodluckstoreItems = (cacheBySource.get('goodluckstore') || []).map((item) => ({
     ...item,
     priceKobo: supplierProductPriceKobo(pricing, item._id, item.basePriceKobo ?? item.priceKobo),
   }))
-  if (!goodluckstoreItems.length) {
-    try {
-      goodluckstoreItems = await goodluckstoreCatalog(pricing)
-    } catch (error) {
-      console.error('[admin/pricing] Goodluckstore catalog unavailable', { message: error.message })
-      goodluckstoreItems = []
-    }
+  let goodluckstoreItems = []
+  try {
+    // Always refresh this supplier for admin pricing so newly fetched products
+    // (for example Apple Music and Facebook Dating) appear immediately.
+    goodluckstoreItems = await goodluckstoreCatalog(pricing)
+  } catch (error) {
+    console.error('[admin/pricing] Goodluckstore catalog unavailable', { message: error.message })
+    goodluckstoreItems = cachedGoodluckstoreItems
   }
   return [...managedItems, ...bulkItems, ...sujanItems, ...goodluckstoreItems].map(serviceSummary)
     .sort((left, right) => left.category.localeCompare(right.category) || left.title.localeCompare(right.title))
