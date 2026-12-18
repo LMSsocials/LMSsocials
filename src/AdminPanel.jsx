@@ -587,7 +587,7 @@ export default function AdminPanel() {
         <input name='category' type='hidden' value='formats' />
         <label>Title<input name='title' required maxLength='120' placeholder='Product title' /></label>
         <label>Description<textarea name='description' maxLength='500' placeholder='What the customer receives' /></label>
-        <label>Price (NGN)<input name='price' type='number' min='8000' step='500' defaultValue='8000' required /></label>
+        <label>Price (NGN)<input name='price' type='number' min='1000' step='100' defaultValue='1000' required /></label>
         <label className='admin-file'><UploadCloud /><span><strong>Choose file</strong><small>PDF or TXT · max 100 MB</small></span><input name='file' type='file' accept='.pdf,.txt,application/pdf,text/plain' required /></label>
         <button disabled={state === 'loading'}>{state === 'loading' ? <LoaderCircle className='spin' /> : <UploadCloud />}{state === 'loading' ? `Uploading${uploadProgress ? ` ${uploadProgress}%` : '...'}` : 'Publish file'}</button>
       </form>
@@ -595,7 +595,7 @@ export default function AdminPanel() {
         <FileText />
         <span><strong>{asset.title}</strong><small>{asset.fileName} · {money(asset.priceKobo)}</small></span>
         {editingAssetId === asset._id
-          ? <div className='admin-asset-price-editor'><input aria-label={`New price for ${asset.title}`} type='number' min='8000' step='500' value={assetPrice} onChange={(event) => setAssetPrice(event.target.value)} /><button type='button' disabled={state === 'loading'} onClick={() => saveAssetPrice(asset._id)}>Save</button><button type='button' onClick={() => { setEditingAssetId(''); setAssetPrice('') }}>Cancel</button></div>
+          ? <div className='admin-asset-price-editor'><input aria-label={`New price for ${asset.title}`} type='number' min='1000' step='100' value={assetPrice} onChange={(event) => setAssetPrice(event.target.value)} /><button type='button' disabled={state === 'loading'} onClick={() => saveAssetPrice(asset._id)}>Save</button><button type='button' onClick={() => { setEditingAssetId(''); setAssetPrice('') }}>Cancel</button></div>
           : <button className='admin-asset-edit' type='button' onClick={() => editAssetPrice(asset)}>Edit price</button>}
       </article>) : <p>No uploads yet.</p>}</aside>
     </div> : <div className='admin-users'>

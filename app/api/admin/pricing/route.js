@@ -24,7 +24,6 @@ async function getLogServices(database, pricing) {
     database.collection('voucherProducts')
       .find({ isPublished: true }, { projection: { title: 1, category: 1, priceKobo: 1 } })
       .sort({ title: 1 })
-      .limit(100)
       .toArray(),
   ])
   const cacheBySource = new Map(cacheDocuments.map((document) => [document.source, document.items || []]))

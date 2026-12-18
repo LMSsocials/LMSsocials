@@ -18,9 +18,9 @@ test('Mismatched and unsupported file types are rejected', () => {
 })
 
 test('Format prices are stored in kobo and enforce the minimum', () => {
-  assert.equal(formatPriceKobo(8000), 800000)
+  assert.equal(formatPriceKobo(1000), 100000)
   assert.equal(formatPriceKobo('12500'), 1250000)
-  assert.equal(formatPriceKobo(7999), null)
+  assert.equal(formatPriceKobo(999), null)
   assert.equal(formatPriceKobo('invalid'), null)
   assert.equal(formatPriceKobo(Number.MAX_SAFE_INTEGER), null)
 })

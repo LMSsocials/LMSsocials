@@ -63,7 +63,7 @@ export default function FormatMarketplace() {
       <div className='voucher-trust'><BookOpen /><span><strong>PDF &amp; TXT files</strong><small>Private access after purchase</small></span></div>
     </header>
     <div className='voucher-tools'><label><Search /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder='Search formats...' /></label></div>
-    {message && <div className='voucher-message'>{message}</div>}
+    {message && <div className='voucher-message format-purchase-alert' role='alert' aria-live='polite'>{message}</div>}
     {state === 'loading' ? <div className='logs-empty'><LoaderCircle className='spin' /><strong>Loading formats</strong></div> : <div className='format-file-grid'>
       {visibleFiles.map((file) => {
         const order = purchased.get(file._id)

@@ -1956,6 +1956,9 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 @media(max-width:720px){.picture-roll-toolbar{align-items:flex-end}.picture-roll-toolbar>span{align-items:flex-start;flex-direction:column;gap:4px}.picture-roll-toolbar>span>i{display:none}.picture-roll-toolbar>span small{line-height:1.35}.picture-roll-toolbar button{width:38px;height:38px}.pictures-grid.pictures-rolling-grid{grid-template-columns:none;grid-auto-columns:88%;gap:13px;margin-inline:-4px;padding-inline:4px;mask-image:none}.pictures-rolling-grid>article:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.picture-roll-toolbar>span>i{animation:none}.pictures-grid.pictures-rolling-grid{scroll-behavior:auto}}
 
+/* Keep working-picture purchase actions on the site's primary button color. */
+.pictures-market .pictures-grid footer a,.pictures-market .pictures-grid footer button{background:#ef5559;box-shadow:0 9px 20px rgba(239,85,89,.18)}
+
 /* The full Working Pictures hero is the rolling carousel. */
 .marketplace-feature-banner:not(.marketplace-feature-carousel)>.marketplace-feature-slide{display:contents}
 .marketplace-feature-carousel.marketplace-feature-pictures{display:block;padding:0;background:#f5fbf8}
