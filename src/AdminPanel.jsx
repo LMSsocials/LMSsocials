@@ -269,7 +269,7 @@ export default function AdminPanel() {
   }
 
   const deleteUser = async (user) => {
-    if (user.isProtectedAdmin || user.isCurrentAdmin) return
+    if (user.isCurrentAdmin) return
     if (!window.confirm(`Permanently delete ${user.email} and all of their purchase history? This cannot be undone.`)) return
     setState('loading'); setMessage('')
     const response = await fetch('/api/admin/users', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: user.id }) })
@@ -613,7 +613,7 @@ export default function AdminPanel() {
           </button>)}{!filteredUsers.length && <p>No users match your search.</p>}</div>
         </aside>
         <main className='admin-user-detail'>{selectedUser ? <>
-          <header><div><small>{selectedUser.isAdmin ? 'ADMINISTRATOR ACCOUNT' : 'USER ACCOUNT'}</small><h3>{selectedUser.name || 'Unnamed user'}</h3><p>{selectedUser.email}</p></div><div className='admin-user-actions'><button className={selectedUser.isAdmin ? 'remove-admin' : 'make-admin'} disabled={selectedUser.isProtectedAdmin || selectedUser.isCurrentAdmin || selectedUser.isBanned || state === 'loading'} onClick={() => toggleAdmin(selectedUser)}><ShieldCheck />{selectedUser.isAdmin ? 'Remove admin' : 'Make admin'}</button><button className={selectedUser.isBanned ? 'unban' : 'ban'} disabled={selectedUser.isProtectedAdmin || selectedUser.isCurrentAdmin || state === 'loading'} onClick={() => toggleBan(selectedUser)}>{selectedUser.isBanned ? <UserCheck /> : <Ban />}{selectedUser.isBanned ? 'Unban user' : 'Ban user'}</button><button className='delete-user' disabled={selectedUser.isProtectedAdmin || selectedUser.isCurrentAdmin || state === 'loading'} onClick={() => deleteUser(selectedUser)}><Trash2 />Delete permanently</button></div></header>
+          <header><div><small>{selectedUser.isAdmin ? 'ADMINISTRATOR ACCOUNT' : 'USER ACCOUNT'}</small><h3>{selectedUser.name || 'Unnamed user'}</h3><p>{selectedUser.email}</p></div><div className='admin-user-actions'><button className={selectedUser.isAdmin ? 'remove-admin' : 'make-admin'} disabled={selectedUser.isCurrentAdmin || selectedUser.isBanned || state === 'loading'} onClick={() => toggleAdmin(selectedUser)}><ShieldCheck />{selectedUser.isAdmin ? 'Remove admin' : 'Make admin'}</button><button className={selectedUser.isBanned ? 'unban' : 'ban'} disabled={selectedUser.isCurrentAdmin || state === 'loading'} onClick={() => toggleBan(selectedUser)}>{selectedUser.isBanned ? <UserCheck /> : <Ban />}{selectedUser.isBanned ? 'Unban user' : 'Ban user'}</button><button className='delete-user' disabled={selectedUser.isCurrentAdmin || state === 'loading'} onClick={() => deleteUser(selectedUser)}><Trash2 />Delete permanently</button></div></header>
           <div className='admin-user-meta'><span><small>Wallet</small><strong>{money(selectedUser.balanceKobo)}</strong></span><span><small>Total spent</small><strong>{money(selectedUser.totalSpentKobo)}</strong></span><span><small>Joined</small><strong>{selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleDateString() : '—'}</strong></span></div>
           <h4>Purchase history <span>{selectedUser.orderCount}</span></h4>
           <div className='admin-orders'>{selectedUser.orders.length ? selectedUser.orders.map((order) => <article key={`${order.type}-${order.id}`}>

@@ -6,6 +6,9 @@ import { getDatabase } from '../../../../lib/mongodb'
 
 export const runtime = 'nodejs'
 
+const MANAGEABLE_CONFIGURED_ADMIN = '404peaceolowosagba@gmail.com'
+const isProtectedConfiguredAdmin = (email) => isAdminEmail(email) && String(email).toLowerCase() !== MANAGEABLE_CONFIGURED_ADMIN
+
 const text = (value) => value == null ? '' : String(value)
 
 export async function GET() {
@@ -71,7 +74,7 @@ export async function GET() {
     return {
       id: String(user._id), email: user.email, name: user.name || '', balanceKobo: Number(user.balanceKobo || 0),
       createdAt: user.createdAt, updatedAt: user.updatedAt, isBanned: Boolean(user.isBanned), bannedAt: user.bannedAt || null,
-      isAdmin: isAdminUser(user), isProtectedAdmin: isAdminEmail(user.email), isCurrentAdmin: String(user._id) === String(admin.sub), orderCount: orders.length,
+      isAdmin: isAdminUser(user), isProtectedAdmin: isProtectedConfiguredAdmin(user.email), isCurrentAdmin: String(user._id) === String(admin.sub), orderCount: orders.length,
       totalSpentKobo: orders.filter((order) => !['refunded', 'failed'].includes(order.status)).reduce((sum, order) => sum + order.amountKobo, 0),
       orders,
     }
@@ -92,7 +95,7 @@ export async function PATCH(request) {
   if (!user) return NextResponse.json({ message: 'User not found' }, { status: 404 })
 
   if (isRoleUpdate) {
-    if (isAdminEmail(user.email)) return NextResponse.json({ message: 'Protected owner roles are managed through server configuration' }, { status: 400 })
+    if (isProtectedConfiguredAdmin(user.email)) return NextResponse.json({ message: 'This protected administrator role is managed through server configuration' }, { status: 400 })
     if (String(user._id) === String(admin.sub)) return NextResponse.json({ message: 'You cannot change your own administrator role' }, { status: 400 })
     if (body.isAdmin && user.isBanned) return NextResponse.json({ message: 'Unban this user before appointing them as an administrator' }, { status: 400 })
 
@@ -106,7 +109,7 @@ export async function PATCH(request) {
     return NextResponse.json({ success: true, isAdmin: body.isAdmin })
   }
 
-  if (isAdminEmail(user.email) || String(user._id) === String(admin.sub)) return NextResponse.json({ message: 'This administrator account cannot be banned' }, { status: 400 })
+  if (isProtectedConfiguredAdmin(user.email) || String(user._id) === String(admin.sub)) return NextResponse.json({ message: 'This administrator account cannot be banned' }, { status: 400 })
 
   const now = new Date()
   await users.updateOne({ _id: user._id }, {
@@ -127,8 +130,7 @@ export async function DELETE(request) {
   const database = await getDatabase()
   const user = await database.collection('users').findOne({ _id: userId }, { projection: { email: 1, isAdmin: 1 } })
   if (!user) return NextResponse.json({ message: 'User not found' }, { status: 404 })
-  if (String(userId) === String(admin.sub)) return NextResponse.json({ message: 'You cannot delete your own account' }, { status: 400 })
-  if (isAdminEmail(user.email)) return NextResponse.json({ message: 'This protected administrator account cannot be permanently deleted' }, { status: 400 })
+  if (isProtectedConfiguredAdmin(user.email) || String(userId) === String(admin.sub)) return NextResponse.json({ message: 'This administrator account cannot be permanently deleted' }, { status: 400 })
 
   const orderCollections = ['voucherOrders', 'formatOrders', 'numberOrders', 'boostingOrders', 'esimOrders', 'toolOrders', 'pictureOrders']
   await Promise.all(orderCollections.map((name) => database.collection(name).deleteMany({ userId })))
