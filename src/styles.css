@@ -1151,6 +1151,11 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 }
 @media(max-width:360px){.dash-layout.overview .dash-services>button,.dash-layout.overview .dash-services>button:nth-of-type(1),.dash-layout.overview .dash-services>button:nth-of-type(6){min-height:63px;grid-template-columns:35px minmax(0,1fr);gap:7px;padding:8px}.dash-layout.overview .dash-services>button>i,.dash-layout.overview .dash-services>button:nth-of-type(n)>i{width:35px;height:35px;flex-basis:35px}.dash-layout.overview .dash-services>button:nth-of-type(7){grid-template-columns:35px minmax(0,1fr) 22px}}
 
+@media(max-width:720px){
+  .dash-layout.overview .dash-services > button.quick-action > .quick-action-icon{display:grid!important;visibility:visible!important;opacity:1!important;width:38px!important;height:38px!important;min-width:38px!important;flex:0 0 38px!important;place-items:center!important;color:#ef5559!important;background:#fff0ed!important;border-radius:12px!important}
+  .dash-layout.overview .dash-services > button.quick-action > .quick-action-icon svg{display:block!important;visibility:visible!important;width:18px!important;height:18px!important;color:currentColor!important}
+}
+
 /* Dedicated wallet funding page */
 .fund-page-hero{padding-bottom:28px}
 .fund-page-hero h1{max-width:700px}
