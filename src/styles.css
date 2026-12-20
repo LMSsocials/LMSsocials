@@ -1033,7 +1033,8 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 /* Keep the mobile drawer crisp above its page click-catcher */
 @media(max-width:720px){
   .dash-nav{z-index:60}
-  .dash-nav-links{z-index:62!important;opacity:1}
+  /* Keep the drawer below the mobile navbar so the navbar remains usable. */
+  .dash-nav-links{z-index:62!important;top:74px!important;bottom:auto!important;height:calc(100dvh - 84px)!important;opacity:1}
   .dash-menu-backdrop{z-index:55;background:rgba(29,25,22,.10)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
 
