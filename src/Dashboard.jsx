@@ -249,7 +249,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   }, [])
 
   useEffect(() => {
-    const overlayOpen = notificationOpen || fundGuideOpen || insufficientBalanceOpen || showWelcomeOffer
+    const overlayOpen = notificationOpen || fundGuideOpen || insufficientBalanceOpen || showWelcomeOffer || mobileMenuOpen
     if (!overlayOpen) return undefined
     const scrollY = window.scrollY
     const previous = {
@@ -272,7 +272,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
       if (insufficientBalanceOpen) window.removeEventListener('keydown', closeOnEscape)
       window.scrollTo(0, scrollY)
     }
-  }, [notificationOpen, fundGuideOpen, insufficientBalanceOpen, showWelcomeOffer])
+  }, [notificationOpen, fundGuideOpen, insufficientBalanceOpen, showWelcomeOffer, mobileMenuOpen])
 
   useEffect(() => {
     if ((activeService && !isOrdersPage) || isFundingPage) {

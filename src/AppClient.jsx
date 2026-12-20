@@ -130,7 +130,14 @@ function AuthPage({ route }) {
   const [loading, setLoading] = useState(false)
   const [recoveryMode, setRecoveryMode] = useState(false)
 
+  useEffect(() => {
+    setEmail('')
+    setMessage('')
+    setRecoveryMode(false)
+  }, [route])
+
   const switchMode = (mode) => {
+    setEmail('')
     setMessage('')
     setRecoveryMode(false)
     window.location.hash = mode
@@ -161,7 +168,7 @@ function AuthPage({ route }) {
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-        if (error) throw error
+        if (error) throw new Error('Invalid email or password.')
         if (isAdminLogin && !data.session?.user?.isAdmin) {
           await supabase.auth.signOut()
           throw new Error('This account does not have administrator access.')
@@ -234,7 +241,7 @@ function AuthPage({ route }) {
               <label className="auth-check"><input type="checkbox" required={isSignup} /><span>{isSignup ? 'I agree to the terms and privacy policy' : 'Remember me'}</span></label>
             </div>}
             <button className="auth-submit" type="submit" disabled={loading}>{loading ? 'Please wait…' : recoveryMode ? 'Send reset link' : isSignup ? 'Create my account' : 'Sign in'} {!loading && <ArrowRight size={18} />}</button>
-            {message && <div className="auth-message" role="status" aria-live="polite"><Check size={16} /> {message}</div>}
+            {message && <div className={`auth-message ${message === 'Invalid email or password.' ? 'error' : ''}`} role="status" aria-live="polite"><Check size={16} /> {message}</div>}
           </form>
           {!recoveryMode && isAdminLogin && <p className="auth-account-switch">Customer account? <button type="button" onClick={() => switchMode('#login')}>Customer login</button></p>}
           {!isAdminLogin && <p className="auth-security"><ShieldCheck size={14} /> Encrypted sign-in <span aria-hidden="true">•</span> Private account access</p>}
