@@ -1889,6 +1889,20 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
   .christmas-dashboard .marketplace-feature-copy{padding-top:0}
 }
 
+/* Mobile dashboard drawer: keep the navbar visible and give the drawer a complete viewport below it. */
+@media(max-width:720px){
+  .christmas-dashboard .dash-nav-links{
+    top:74px!important;
+    bottom:0!important;
+    height:calc(100dvh - 74px)!important;
+    max-height:calc(100dvh - 74px)!important;
+    min-height:0!important;
+    border-radius:0 22px 0 0!important;
+    overflow:hidden!important;
+  }
+  .christmas-dashboard .dash-nav-links.open{transform:translateX(0)!important}
+}
+
 /* Mobile wallet SIM and contactless artwork. */
 .balance-sim-visual{display:none}
 @media(max-width:720px){
@@ -2045,3 +2059,7 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 .christmas-dashboard.dark-mode .notification-panel>header{border-color:rgba(255,255,255,.1);background:#202b27}.christmas-dashboard.dark-mode .notification-panel header button{color:#fff;background:rgba(255,255,255,.1)}
 .christmas-dashboard.dark-mode .dash-nav-links{color:#fff}.christmas-dashboard.dark-mode .fund-guide-backdrop .fund-guide-card{color:#2b2926}
 @media(max-width:720px){.dash-actions .theme-toggle{display:grid}.christmas-dashboard.dark-mode .dash-nav-links{background:#18211e!important;border-color:rgba(255,255,255,.12)!important}.christmas-dashboard.dark-mode .dash-mobile-profile{background:#22302a;border-color:rgba(255,255,255,.1)}.christmas-dashboard.dark-mode .dash-nav-links button{color:#d5ddd7}.christmas-dashboard.dark-mode .dash-nav-links button.active{color:#ff8b88!important;background:rgba(239,85,89,.15)!important}}
+/* Balance visibility control */
+.christmas-dashboard .balance-stat .stat-label{display:flex;align-items:center;gap:8px}
+.christmas-dashboard .balance-visibility{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:50%;color:#fff;background:rgba(255,255,255,.1);cursor:pointer}
+.christmas-dashboard .balance-visibility svg{width:14px;height:14px}

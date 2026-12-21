@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import {
-  ArrowLeft, ArrowRight, Bell, BriefcaseBusiness, Building2, Check, CircleUserRound, Clock3, Copy, FileText, Globe2, Grid2X2, ImageIcon,
+  ArrowLeft, ArrowRight, Bell, BriefcaseBusiness, Building2, Check, CircleUserRound, Clock3, Copy, Eye, EyeOff, FileText, Globe2, Grid2X2, ImageIcon,
   Gem, History, LoaderCircle, LogOut, Menu, PackageCheck, Plus, ReceiptText, Send, ShieldCheck, Snowflake, Sparkles, TrendingUp, WalletCards, Wifi, Wrench, X,
 } from 'lucide-react'
 import logoImage from '../public/assets/lms-logo-clean.png'
@@ -54,7 +54,7 @@ const serviceMeta = {
   pictures: { label: 'Working Pictures', icon: ImageIcon, hideMeta: true },
   admin: { label: 'Admin uploads', icon: ShieldCheck },
 }
-const serviceOrder = ['boosting', 'numbers', 'logs', 'format', 'esim', 'tools', 'pictures']
+const serviceOrder = ['logs', 'boosting', 'numbers', 'format', 'esim', 'tools', 'pictures']
 const festiveServiceCopy = {
   boosting: ['BOOSTING', 'Social Boosting', 'Build momentum with reliable engagement.', 'Fast delivery'],
   logs: ['ACCOUNTS', 'Quality Logs', 'Find carefully sourced digital accounts.', 'Verified quality'],
@@ -103,6 +103,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const user = session.user
   const [balance, setBalance] = useState(Number(user.balance || 0))
+  const [balanceVisible, setBalanceVisible] = useState(true)
   const [fundState, setFundState] = useState('idle')
   const [fundMessage, setFundMessage] = useState('')
   const [fundAccount, setFundAccount] = useState(null)
@@ -364,9 +365,9 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
               <button className={!activeService && !isOrdersPage && !isFundingPage ? 'active' : ''} onClick={() => { window.location.hash = '#account'; setMobileMenuOpen(false) }}><Grid2X2 /> Dashboard</button>
               <button className={'fund-wallet-link ' + (isFundingPage ? 'active' : '')} onClick={openFunding}><WalletCards /> Fund wallet</button>
               <div className='dash-menu-group'>SERVICES</div>
+              <button className={activeService === 'logs' ? 'active' : ''} onClick={() => { window.location.hash = '#account/logs'; setMobileMenuOpen(false) }}><CircleUserRound /> Buy logs</button>
               <button onClick={() => { window.location.hash = '#account/boosting'; setMobileMenuOpen(false) }}><TrendingUp /> Boost account</button>
               <button className={activeService === 'numbers' ? 'active' : ''} onClick={() => { window.location.hash = '#account/numbers'; setMobileMenuOpen(false) }}><Globe2 /> Foreign numbers</button>
-              <button className={activeService === 'logs' ? 'active' : ''} onClick={() => { window.location.hash = '#account/logs'; setMobileMenuOpen(false) }}><CircleUserRound /> Buy logs</button>
               <button className={activeService === 'format' ? 'active' : ''} onClick={() => { window.location.hash = '#account/format'; setMobileMenuOpen(false) }}><FileText /> Buy format</button>
               <button className={activeService === 'esim' ? 'active' : ''} onClick={() => { window.location.hash = '#account/esim'; setMobileMenuOpen(false) }}><Wifi /> Buy eSIM</button>
               <button className={activeService === 'tools' ? 'active' : ''} onClick={() => { window.location.hash = '#account/tools'; setMobileMenuOpen(false) }}><Wrench /> Working Tools</button>
@@ -429,7 +430,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
         </header> : !activeService ? <><header className='dash-head'>
           <div><h1>Welcome back, {firstName}.</h1><p>Your dashboard is ready. Choose a service and keep growing.</p></div>
           <div className={'dash-head-stats ' + (balance >= 1000000 ? 'balance-expanded' : '')}>
-            <div className='balance-stat'><div className='stat-label'><i><WalletCards /></i><small>Available balance</small></div><strong>{fullNaira(balance)}</strong><span>Ready to spend across every service</span><div className='balance-sim-visual' aria-hidden='true'><div className='balance-sim-chip'><i /><i /><i /><i /></div><div className='balance-contactless'><i /><i /><i /></div></div><div className='wallet-actions'><button type='button' onClick={openFunding}><Plus /> Add Money</button><button type='button' onClick={openOrderHistory}><History /> History</button></div></div>
+            <div className='balance-stat'><div className='stat-label'><i><WalletCards /></i><small>Available balance</small><button className='balance-visibility' type='button' aria-label={balanceVisible ? 'Hide balance' : 'Show balance'} onClick={() => setBalanceVisible((visible) => !visible)}>{balanceVisible ? <Eye /> : <EyeOff />}</button></div><strong>{balanceVisible ? fullNaira(balance) : '••••••'}</strong><span>Ready to spend across every service</span><div className='balance-sim-visual' aria-hidden='true'><div className='balance-sim-chip'><i /><i /><i /><i /></div><div className='balance-contactless'><i /><i /><i /></div></div><div className='wallet-actions'><button type='button' onClick={openFunding}><Plus /> Add Money</button><button type='button' onClick={openOrderHistory}><History /> History</button></div></div>
           </div>
         </header></> : <header className='dash-service-hero'>
           <button className='dash-back-button' onClick={() => { window.location.hash = '#account' }}><ArrowLeft /> Back to dashboard</button>

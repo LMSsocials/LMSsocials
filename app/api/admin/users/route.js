@@ -110,7 +110,7 @@ export async function PATCH(request) {
     return NextResponse.json({ success: true, isAdmin: body.isAdmin })
   }
 
-  if (!isManageableAdmin(user.email) || isProtectedAdminAccount(user) || String(user._id) === String(admin.sub)) return NextResponse.json({ message: 'Only the specified administrator account can be banned' }, { status: 400 })
+  if (isProtectedAdminAccount(user) || String(user._id) === String(admin.sub)) return NextResponse.json({ message: 'Protected administrator accounts cannot be banned' }, { status: 400 })
 
   const now = new Date()
   await users.updateOne({ _id: user._id }, {
