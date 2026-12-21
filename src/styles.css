@@ -1892,10 +1892,10 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 /* Mobile dashboard drawer: keep the navbar visible and give the drawer a complete viewport below it. */
 @media(max-width:720px){
   .christmas-dashboard .dash-nav-links{
-    top:74px!important;
+    top:64px!important;
     bottom:0!important;
-    height:calc(100dvh - 74px)!important;
-    max-height:calc(100dvh - 74px)!important;
+    height:calc(100dvh - 64px)!important;
+    max-height:calc(100dvh - 64px)!important;
     min-height:0!important;
     border-radius:0 22px 0 0!important;
     overflow:hidden!important;
