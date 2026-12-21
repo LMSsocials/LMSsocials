@@ -16,9 +16,27 @@ export default function EsimMarketplace() {
 
   useEffect(() => {
     if (!confirmingPlan) return undefined
-    const previousOverflow = document.body.style.overflow
+    const scrollY = window.scrollY
+    const previous = {
+      htmlOverflow: document.documentElement.style.overflow,
+      bodyOverflow: document.body.style.overflow,
+      bodyPosition: document.body.style.position,
+      bodyTop: document.body.style.top,
+      bodyWidth: document.body.style.width,
+    }
+    document.documentElement.style.overflow = 'hidden'
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = previousOverflow }
+    document.body.style.position = 'fixed'
+    document.body.style.top = `-${scrollY}px`
+    document.body.style.width = '100%'
+    return () => {
+      document.documentElement.style.overflow = previous.htmlOverflow
+      document.body.style.overflow = previous.bodyOverflow
+      document.body.style.position = previous.bodyPosition
+      document.body.style.top = previous.bodyTop
+      document.body.style.width = previous.bodyWidth
+      window.scrollTo(0, scrollY)
+    }
   }, [confirmingPlan])
 
   async function load() {
