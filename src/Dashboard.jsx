@@ -101,6 +101,9 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   const isOrdersPage = page === 'orders'
   const isFundingPage = page === 'fund'
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const mobileMenuToggleRef = useRef(null)
+  const mobileMenuRef = useRef(null)
+  const mobileMenuWasOpenRef = useRef(false)
   const user = session.user
   const [balance, setBalance] = useState(Number(user.balance || 0))
   const [balanceVisible, setBalanceVisible] = useState(true)
@@ -224,6 +227,38 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
     window.addEventListener('keydown', closeMenu)
     return () => window.removeEventListener('keydown', closeMenu)
   }, [showWelcomeOffer, onCloseWelcomeOffer])
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      if (mobileMenuWasOpenRef.current) mobileMenuToggleRef.current?.focus()
+      mobileMenuWasOpenRef.current = false
+      return undefined
+    }
+
+    mobileMenuWasOpenRef.current = true
+    const menu = mobileMenuRef.current
+    if (!menu) return undefined
+
+    const focusableElements = Array.from(menu.querySelectorAll('a[href], button:not(:disabled)'))
+    menu.querySelector('[aria-label="Close menu"]')?.focus()
+
+    const trapFocus = (event) => {
+      if (event.key !== 'Tab' || focusableElements.length === 0) return
+      const firstFocusable = focusableElements[0]
+      const lastFocusable = focusableElements[focusableElements.length - 1]
+
+      if (event.shiftKey && (document.activeElement === firstFocusable || !menu.contains(document.activeElement))) {
+        event.preventDefault()
+        lastFocusable.focus()
+      } else if (!event.shiftKey && (document.activeElement === lastFocusable || !menu.contains(document.activeElement))) {
+        event.preventDefault()
+        firstFocusable.focus()
+      }
+    }
+
+    document.addEventListener('keydown', trapFocus)
+    return () => document.removeEventListener('keydown', trapFocus)
+  }, [mobileMenuOpen])
 
   useEffect(() => {
     const updateBalance = (event) => setBalance(Number(event.detail || 0))
@@ -350,9 +385,9 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
       <section className='dash-frame' id='dashboard'>
         <div className='dash-holiday-strip'><span><Snowflake /> LMS Christmas season</span><strong>Grow merry. Sell bright.</strong><i aria-hidden='true'>✦</i></div>
         <nav className='dash-nav'>
-          <button className='dash-menu-toggle' aria-label='Open menu' aria-controls='mobile-dashboard-menu' aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)}><Menu /></button>
+          <button ref={mobileMenuToggleRef} type='button' className='dash-menu-toggle' aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-controls='mobile-dashboard-menu' aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((isOpen) => !isOpen)}>{mobileMenuOpen ? <X /> : <Menu />}</button>
           <a className='logo dash-brand' href='#top' aria-label='LMS Socials home'><span className='logo-mark'><span className='santa-hat' aria-hidden='true'><i /></span><Image src={logoImage} alt='' sizes='43px' /></span><span className='logo-word'>SOCIALS</span></a>
-          <div className={'dash-nav-links ' + (mobileMenuOpen ? 'open' : '')} id='mobile-dashboard-menu'>
+          <div ref={mobileMenuRef} className={'dash-nav-links ' + (mobileMenuOpen ? 'open' : '')} id='mobile-dashboard-menu' role={mobileMenuOpen ? 'dialog' : undefined} aria-modal={mobileMenuOpen ? 'true' : undefined} aria-label={mobileMenuOpen ? 'Dashboard navigation' : undefined}>
             <div className='dash-mobile-menu-head'>
               <a className='logo' href='#top' onClick={() => setMobileMenuOpen(false)}><span className='logo-mark'><span className='santa-hat' aria-hidden='true'><i /></span><Image src={logoImage} alt='' sizes='43px' /></span><span className='logo-word'>SOCIALS</span></a>
               <button type='button' aria-label='Close menu' onClick={() => setMobileMenuOpen(false)}><X /></button>

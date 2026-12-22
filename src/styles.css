@@ -647,7 +647,8 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 
 .dash-page { min-height: 100vh; color: #1e1e1c; background: #f5f3ed; }
 .dash-frame { width: 100%; min-height: 100vh; overflow: hidden; padding: 18px clamp(18px,3vw,48px) 40px; background: radial-gradient(circle at 92% 22%,#fff1a9 0,transparent 30%),#f5f3ed; }
-.dash-nav { min-height: 64px; position: sticky; z-index: 30; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; padding: 7px 10px; border: 1px solid rgba(35,35,32,.07); border-radius: 18px; background: rgba(245,243,237,.88); box-shadow: 0 8px 24px rgba(39,37,31,.05); backdrop-filter: blur(18px); }
+.dash-nav { min-height: 64px; position: sticky; z-index: 30; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; padding: 7px 10px; border: 1px solid rgba(35,35,32,.07); border-radius: 18px; background: rgba(245,243,237,.88); box-shadow: 0 8px 24px rgba(39,37,31,.05); }
+@media(min-width:721px){.dash-nav{backdrop-filter:blur(18px)}}
 .dash-brand { width: max-content; color: #21211f; }
 .dash-nav-links { display: flex; gap: 3px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.65); }
 .dash-mobile-menu-scroll { display: contents; }
@@ -1035,7 +1036,7 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
   .dash-nav{z-index:60}
   /* Keep the drawer below the mobile navbar so the navbar remains usable. */
   .dash-nav-links{z-index:62!important;top:74px!important;bottom:auto!important;height:calc(100dvh - 84px)!important;opacity:1}
-  .dash-menu-backdrop{z-index:55;background:rgba(29,25,22,.10)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .dash-menu-backdrop{z-index:55;background:rgba(29,25,22,.44)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
 
 /* Five-service dashboard layout */
@@ -1915,6 +1916,7 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
   .christmas-dashboard .dash-nav-links.open{visibility:visible!important;pointer-events:auto!important;transform:translateX(0)!important}
   .christmas-dashboard .dash-mobile-menu-scroll{min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;flex:1 1 auto!important}
 }
+@media(max-width:720px) and (prefers-reduced-motion:reduce){.christmas-dashboard .dash-nav-links{transition:none!important}}
 
 /* Mobile wallet SIM and contactless artwork. */
 .balance-sim-visual{display:none}
