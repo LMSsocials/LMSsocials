@@ -217,6 +217,17 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
     window.location.hash = '#account/orders'
   }
 
+  function updateMobileDrawerPosition() {
+    const nav = mobileMenuToggleRef.current?.closest('.dash-nav')
+    if (!nav || !mobileMenuRef.current) return
+    const navBounds = nav.getBoundingClientRect()
+    nav.style.setProperty('--mobile-nav-top', `${Math.round(navBounds.top)}px`)
+    nav.style.setProperty('--mobile-nav-left', `${Math.round(navBounds.left)}px`)
+    nav.style.setProperty('--mobile-nav-width', `${Math.round(navBounds.width)}px`)
+    nav.style.setProperty('--mobile-nav-height', `${Math.round(navBounds.height)}px`)
+    mobileMenuRef.current.style.setProperty('--mobile-drawer-top', `${Math.ceil(navBounds.bottom)}px`)
+  }
+
   useEffect(() => {
     const closeMenu = (event) => {
       if (event.key !== 'Escape') return
@@ -230,7 +241,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
 
   useEffect(() => {
     if (!mobileMenuOpen) {
-      if (mobileMenuWasOpenRef.current) mobileMenuToggleRef.current?.focus()
+      if (mobileMenuWasOpenRef.current) mobileMenuToggleRef.current?.focus({ preventScroll: true })
       mobileMenuWasOpenRef.current = false
       return undefined
     }
@@ -258,6 +269,13 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
 
     document.addEventListener('keydown', trapFocus)
     return () => document.removeEventListener('keydown', trapFocus)
+  }, [mobileMenuOpen])
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined
+    updateMobileDrawerPosition()
+    window.addEventListener('resize', updateMobileDrawerPosition)
+    return () => window.removeEventListener('resize', updateMobileDrawerPosition)
   }, [mobileMenuOpen])
 
   useEffect(() => {
@@ -381,11 +399,11 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   }
 
   return (
-    <main className='dash-page christmas-dashboard'>
+    <main className={'dash-page christmas-dashboard ' + (mobileMenuOpen ? 'mobile-menu-open' : '')}>
       <section className='dash-frame' id='dashboard'>
         <div className='dash-holiday-strip'><span><Snowflake /> LMS Christmas season</span><strong>Grow merry. Sell bright.</strong><i aria-hidden='true'>✦</i></div>
         <nav className='dash-nav'>
-          <button ref={mobileMenuToggleRef} type='button' className='dash-menu-toggle' aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-controls='mobile-dashboard-menu' aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((isOpen) => !isOpen)}>{mobileMenuOpen ? <X /> : <Menu />}</button>
+          <button ref={mobileMenuToggleRef} type='button' className='dash-menu-toggle' aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-controls='mobile-dashboard-menu' aria-expanded={mobileMenuOpen} onClick={() => { if (!mobileMenuOpen) updateMobileDrawerPosition(); setMobileMenuOpen((isOpen) => !isOpen) }}>{mobileMenuOpen ? <X /> : <Menu />}</button>
           <a className='logo dash-brand' href='#top' aria-label='LMS Socials home'><span className='logo-mark'><span className='santa-hat' aria-hidden='true'><i /></span><Image src={logoImage} alt='' sizes='43px' /></span><span className='logo-word'>SOCIALS</span></a>
           <div ref={mobileMenuRef} className={'dash-nav-links ' + (mobileMenuOpen ? 'open' : '')} id='mobile-dashboard-menu' role={mobileMenuOpen ? 'dialog' : undefined} aria-modal={mobileMenuOpen ? 'true' : undefined} aria-label={mobileMenuOpen ? 'Dashboard navigation' : undefined}>
             <div className='dash-mobile-menu-head'>
@@ -420,6 +438,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
             <button aria-label='Sign out' onClick={onSignOut}><LogOut /></button>
           </div>
         </nav>
+        <div className='dash-nav-spacer' aria-hidden='true' />
         {!activeService && !isOrdersPage && !isFundingPage && <a className='dashboard-notice-ticker' href='https://t.me/lurdmorrestsupport' target='_blank' rel='noreferrer' aria-label='Contact LMS Social on Telegram about prices or stock'>
           <span className='dashboard-notice-label'><Send /> LMS LIVE</span>
           <span className='dashboard-notice-window'>

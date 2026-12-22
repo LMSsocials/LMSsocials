@@ -659,6 +659,7 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 .dash-nav-links .mobile-signout,.dash-menu-toggle { display: none; }
 .dash-mobile-menu-head { display: none; }
 .dash-menu-backdrop { display: none; }
+.dash-nav-spacer { display: none; }
 .dash-actions { display: flex; justify-content: flex-end; gap: 7px; }
 .dash-actions > button { width: 38px; height: 38px; position: relative; display: grid; place-items: center; border: 0; border-radius: 50%; color: #393936; background: rgba(255,255,255,.7); cursor: pointer; }
 .dash-actions svg { width: 15px; }
@@ -1912,7 +1913,9 @@ html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-s
 
 /* Final mobile drawer contract: keep this single source of truth after all legacy mobile rules. */
 @media(max-width:720px){
-  .christmas-dashboard .dash-nav-links{position:fixed!important;display:flex!important;visibility:hidden!important;pointer-events:none!important;inset:64px auto 0 0!important;width:min(86vw,350px)!important;height:auto!important;max-height:none!important;z-index:62!important;transform:translateX(-105%)!important;overflow:hidden!important}
+  .christmas-dashboard.mobile-menu-open .dash-nav-spacer{display:block;height:var(--mobile-nav-height,58px)}
+  .christmas-dashboard.mobile-menu-open .dash-nav{position:fixed!important;top:var(--mobile-nav-top,6px)!important;left:var(--mobile-nav-left,12px)!important;right:auto!important;width:min(var(--mobile-nav-width,calc(100vw - 24px)),calc(100vw - 24px))!important;max-width:none!important}
+  .christmas-dashboard .dash-nav-links{position:fixed!important;display:flex!important;visibility:hidden!important;pointer-events:none!important;inset:var(--mobile-drawer-top,64px) auto 0 0!important;width:min(86vw,350px)!important;height:auto!important;max-height:none!important;z-index:62!important;transform:translateX(-105%)!important;overflow:hidden!important}
   .christmas-dashboard .dash-nav-links.open{visibility:visible!important;pointer-events:auto!important;transform:translateX(0)!important}
   .christmas-dashboard .dash-mobile-menu-scroll{min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;flex:1 1 auto!important}
 }
