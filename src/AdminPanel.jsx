@@ -23,6 +23,7 @@ export default function AdminPanel() {
   const [assets, setAssets] = useState([])
   const [products, setProducts] = useState([])
   const [users, setUsers] = useState([])
+  const [userTotals, setUserTotals] = useState({ users: 0, orders: 0 })
   const [pricingServices, setPricingServices] = useState([])
   const [pricingLoadedSections, setPricingLoadedSections] = useState([])
   const [pricingSection, setPricingSection] = useState('logs')
@@ -62,7 +63,7 @@ export default function AdminPanel() {
     if (!response.ok) throw new Error(payload.message || 'Unable to load this admin section')
     if (selectedTab === 'files') setAssets(payload.assets || [])
     if (selectedTab === 'vouchers') setProducts(payload.products || [])
-    if (selectedTab === 'users') setUsers(payload.users || [])
+    if (selectedTab === 'users') { setUsers(payload.users || []); setUserTotals(payload.totals || { users: 0, orders: 0 }) }
     if (selectedTab === 'pricing') {
       const services = payload.services || []
       setPricingServices(services)
@@ -601,10 +602,10 @@ export default function AdminPanel() {
       </article>) : <p>No uploads yet.</p>}</aside>
     </div> : <div className='admin-users'>
       <div className='admin-user-summary'>
-        <article><Users /><span><small>USERS</small><strong>{users.length}</strong></span></article>
+        <article><Users /><span><small>USERS</small><strong>{userTotals.users || users.length}</strong></span></article>
         <article><ShieldCheck /><span><small>ADMINS</small><strong>{users.filter((user) => user.isAdmin).length}</strong></span></article>
         <article><Ban /><span><small>BANNED</small><strong>{users.filter((user) => user.isBanned).length}</strong></span></article>
-        <article><Layers3 /><span><small>ORDERS</small><strong>{users.reduce((sum, user) => sum + user.orderCount, 0)}</strong></span></article>
+        <article><Layers3 /><span><small>ORDERS</small><strong>{userTotals.orders || users.reduce((sum, user) => sum + user.orderCount, 0)}</strong></span></article>
       </div>
       <div className='admin-user-layout'>
         <aside className='admin-user-list'>

@@ -17,6 +17,12 @@ export async function GET() {
   if (!admin) return NextResponse.json({ message: 'Admin access required' }, { status: 403 })
 
   const database = await getDatabase()
+  const [totalUsers, totalOrders] = await Promise.all([
+    database.collection('users').countDocuments({}),
+    Promise.all(['voucherOrders', 'formatOrders', 'numberOrders', 'boostingOrders', 'esimOrders', 'toolOrders', 'pictureOrders']
+      .map((collection) => database.collection(collection).countDocuments({})))
+      .then((counts) => counts.reduce((sum, count) => sum + count, 0)),
+  ])
   const users = await database.collection('users').find({}, {
     projection: { email: 1, name: 1, balanceKobo: 1, createdAt: 1, updatedAt: 1, isBanned: 1, bannedAt: 1, isAdmin: 1 },
   }).sort({ createdAt: -1 }).limit(250).toArray()
@@ -70,7 +76,7 @@ export async function GET() {
     status: order.status || 'delivered', createdAt: order.createdAt,
   }))
 
-  return NextResponse.json({ users: users.map((user) => {
+  return NextResponse.json({ totals: { users: totalUsers, orders: totalOrders }, users: users.map((user) => {
     const orders = (ordersByUser.get(String(user._id)) || []).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     return {
       id: String(user._id), email: user.email, name: user.name || '', balanceKobo: Number(user.balanceKobo || 0),
