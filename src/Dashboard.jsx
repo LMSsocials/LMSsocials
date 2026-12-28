@@ -463,7 +463,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
         {showWelcomeOffer && <div className='welcome-offer-backdrop' role='presentation' onMouseDown={(event) => { if (event.target === event.currentTarget) onCloseWelcomeOffer() }}><section className='welcome-offer' role='dialog' aria-modal='true' aria-labelledby='welcome-offer-title'>
           <button className='welcome-offer-close' type='button' aria-label='Close welcome message' onClick={onCloseWelcomeOffer}><X /></button>
           <span className='welcome-offer-icon'><Gem /></span>
-          <small>MERRY CHRISTMAS FROM LMS</small>
+          <small>Premium Service. Quality You Can Trust.</small>
           <h2 id='welcome-offer-title'>Welcome back, {firstName}!</h2>
           <p>Your account is ready. Add money to your wallet and start ordering any service in just a few taps.</p>
           <div className='welcome-offer-balance'><span><Sparkles /> AVAILABLE BALANCE</span><strong>{fullNaira(balance)}</strong><small>Secure funding through your dedicated bank account</small></div>
