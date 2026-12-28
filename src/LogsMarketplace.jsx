@@ -42,6 +42,30 @@ function categoryLabel(item) {
   return `${item} Accounts`
 }
 
+const socialMediaCategories = new Set(['facebook', 'facebook dating', 'instagram', 'tiktok', 'discord'])
+
+function categoryDisplayPriority(category) {
+  const normalizedCategory = String(category || '').trim().toLowerCase()
+  if (normalizedCategory === 'apple id') return 2
+  return socialMediaCategories.has(normalizedCategory) ? 0 : 1
+}
+
+function compareCategories(first, second) {
+  return categoryDisplayPriority(first) - categoryDisplayPriority(second) || first.localeCompare(second)
+}
+
+function compareProducts(first, second) {
+  const firstCategory = String(first.category || '')
+  const secondCategory = String(second.category || '')
+  const priorityDifference = categoryDisplayPriority(firstCategory) - categoryDisplayPriority(secondCategory)
+  if (priorityDifference) return priorityDifference
+  if (categoryDisplayPriority(firstCategory) === 0) {
+    const socialCategoryDifference = firstCategory.localeCompare(secondCategory)
+    if (socialCategoryDifference) return socialCategoryDifference
+  }
+  return Number(first.priceKobo) - Number(second.priceKobo) || first.title.localeCompare(second.title)
+}
+
 export default function LogsMarketplace() {
   const [products, setProducts] = useState([])
   const [query, setQuery] = useState('')
@@ -124,13 +148,13 @@ export default function LogsMarketplace() {
   }, [selectedProduct, buying])
 
   const catalogueProducts = useMemo(() => products.filter((product) => String(product.category).toLowerCase() !== 'instagram' || Number(product.stockCount) > 0), [products])
-  const categories = useMemo(() => Array.from(new Set(catalogueProducts.map((product) => product.category).filter(Boolean))).sort(), [catalogueProducts])
+  const categories = useMemo(() => Array.from(new Set(catalogueProducts.map((product) => product.category).filter(Boolean))).sort(compareCategories), [catalogueProducts])
   const visibleProducts = catalogueProducts.filter((product) => {
     const search = query.trim().toLowerCase()
     const matchesSearch = !search || `${product.title} ${product.brand} ${product.description}`.toLowerCase().includes(search)
     const matchesCategory = category === 'All' || product.category === category
     return matchesSearch && matchesCategory
-  }).sort((first, second) => Number(first.priceKobo) - Number(second.priceKobo) || first.title.localeCompare(second.title))
+  }).sort(compareProducts)
   const productSections = [{ label: '', products: visibleProducts }]
   const browsingProducts = !directoryOpen || Boolean(query.trim())
 
