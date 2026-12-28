@@ -99,7 +99,6 @@ function Logo() {
   return (
     <a className="logo" href="#top" aria-label="LMS Socials home">
       <span className="logo-mark">
-        <span className="santa-hat" aria-hidden="true"><i /></span>
         <Image src={logoImage} alt="" sizes="74px" />
       </span>
       <span className="logo-word">SOCIALS</span>
@@ -398,7 +397,7 @@ function App() {
     <main id="top" className="christmas-site">
       <ChristmasDecor />
       <div className="holiday-banner">
-        <span><Snowflake size={14} /> Christmas at LMS</span>
+        <span><Snowflake size={14} /> LMS SUCCESS SEASON</span>
         <p>Festive season, serious growth.</p>
         <a href="#services">Unwrap our services <ArrowRight size={14} /></a>
       </div>
@@ -421,9 +420,9 @@ function App() {
       </nav>
 
       <section className="hero shell">
-        <div className="eyebrow"><span><Snowflake size={14} /></span> Sleigh your social goals</div>
-        <h1>Make your social<br />presence <em>merry & loud.</em></h1>
-        <p className="hero-copy">Premium digital services wrapped for the festive season. Powerful boosting, quality logs, and global numbers—all under one merry roof.</p>
+        <div className="eyebrow"><span><Snowflake size={14} /></span> LMS SUCCESS SEASON</div>
+        <h1>Your next big move<br />starts here.</h1>
+        <p className="hero-copy">Explore social boosting, quality logs and global numbers—all together at LMS Socials.</p>
         <div className="hero-actions">
           <button type="button" className="button primary" onClick={openSignup}><Gift size={18} /> Unwrap your growth <ArrowRight size={18} /></button>
         </div>
@@ -498,7 +497,7 @@ function App() {
             <span><Gift /> 12 DAYS OF LMS</span>
             <h2 id="christmas-campaign-title">A little more <em>magic</em><br />for every move.</h2>
             <p>Discover festive picks built to help your brand stay visible, connected, and ready for the busiest season of the year.</p>
-            <button className="button primary" type="button" onClick={openSignup}>Open your Christmas hub <ArrowRight size={18} /></button>
+            <button className="button primary" type="button" onClick={openSignup}>Your digital journey starts here <ArrowRight size={18} /></button>
           </div>
           <div className="festive-picks">
             <article><span><TrendingUp /></span><small>CREATOR GIFT</small><h3>Holiday momentum</h3><p>Keep your festive campaigns moving with reliable social growth.</p></article>
