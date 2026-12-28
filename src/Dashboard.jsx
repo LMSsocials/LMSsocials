@@ -401,7 +401,7 @@ export default function Dashboard({ route, session, onSignOut, showWelcomeOffer 
   return (
     <main className={'dash-page christmas-dashboard ' + (mobileMenuOpen ? 'mobile-menu-open' : '')}>
       <section className='dash-frame' id='dashboard'>
-        <div className='dash-holiday-strip'><span><Snowflake /> LMS SUCCESS SEASON</span><strong>Tap In Now</strong><i aria-hidden='true'>✦</i></div>
+        <div className='dash-holiday-strip'><span><Snowflake /> LMS SUCCESS SEASON</span><strong>Grow merry. Sell bright.</strong><i aria-hidden='true'>✦</i></div>
         <nav className='dash-nav'>
           <button ref={mobileMenuToggleRef} type='button' className='dash-menu-toggle' aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-controls='mobile-dashboard-menu' aria-expanded={mobileMenuOpen} onClick={() => { if (!mobileMenuOpen) updateMobileDrawerPosition(); setMobileMenuOpen((isOpen) => !isOpen) }}>{mobileMenuOpen ? <X /> : <Menu />}</button>
           <a className='logo dash-brand' href='#top' aria-label='LMS Socials home'><span className='logo-mark'><Image src={logoImage} alt='' sizes='43px' /></span><span className='logo-word'>SOCIALS</span></a>
