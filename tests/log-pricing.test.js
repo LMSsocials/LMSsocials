@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { applyLogPriceRules, bulkMarkedUpPriceKobo, bulkPricingCatalogItems, BULKACC_LOG_PRODUCTS, isHiddenLogProduct, isHiddenSujanProduct, logCategory, mergeBulkCatalogItems, mergeSupplierCatalogItems } from '../lib/log-providers.js'
+import { applyLogPriceRules, bulkMarkedUpPriceKobo, bulkPricingCatalogItems, bulkProductCategory, BULKACC_LOG_PRODUCTS, isHiddenLogProduct, isHiddenSujanProduct, logCategory, mergeBulkCatalogItems, mergeSupplierCatalogItems } from '../lib/log-providers.js'
 
 test('Fixed log prices match the storefront price list', () => {
   const cases = [
@@ -61,6 +61,13 @@ test('Log products are grouped under their actual platforms', () => {
   assert.equal(logCategory('Other', 'USA LinkedIn with Gmail access'), 'LinkedIn')
   assert.equal(logCategory('Other', 'Onlyfans account with 2FA'), 'OnlyFans')
   assert.equal(logCategory('Other', 'GMX Email with IMAP enabled'), 'Email')
+})
+
+test('GMX-access TikTok products use TikTok without changing other supplier categories', () => {
+  for (const code of ['200345', '200336']) {
+    assert.equal(bulkProductCategory(code, 'Email', 'USA TikTok with GMX Email Access'), 'TikTok')
+  }
+  assert.equal(bulkProductCategory('200999', 'Email', 'USA TikTok with GMX Email Access'), 'Email')
 })
 
 test('Requested live BulkAcc products remain in the storefront allowlist', () => {

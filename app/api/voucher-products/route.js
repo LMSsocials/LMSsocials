@@ -1,6 +1,6 @@
 import { after, NextResponse } from 'next/server'
 import { getDatabase } from '../../../lib/mongodb'
-import { bulkCatalog, goodluckstoreCatalog, isHiddenLogProduct, LOG_PRICE_RULES_VERSION, logCategory, mergeSupplierCatalogItems, sujanCatalog } from '../../../lib/log-providers'
+import { bulkCatalog, bulkProductCategory, goodluckstoreCatalog, isHiddenLogProduct, LOG_PRICE_RULES_VERSION, logCategory, mergeSupplierCatalogItems, sujanCatalog } from '../../../lib/log-providers'
 import { normalizeSupplierPricing, supplierPricingVersion, supplierProductPriceKobo } from '../../../lib/supplier-pricing'
 import { getVoucherCatalogResponse, invalidateVoucherCatalogResponse, setVoucherCatalogResponse } from '../../../lib/voucher-catalog-cache'
 
@@ -81,7 +81,9 @@ export async function GET() {
     .sort((a, b) => Number(b.source === 'managed') - Number(a.source === 'managed') || a.category.localeCompare(b.category) || a.title.localeCompare(b.title))
 
   const publicProducts = products.map((product) => {
-    const category = logCategory(product.category, product.brand, product.title)
+    const category = product.source === 'bulkacc'
+      ? bulkProductCategory(String(product._id).slice('bulkacc:'.length), product.category, product.brand, product.title)
+      : logCategory(product.category, product.brand, product.title)
     return { ...product, category, brand: product.source === 'managed' ? product.brand : category }
   }).filter((product) => String(product.category).toLowerCase() !== 'instagram' || Number(product.stockCount) > 0)
   setVoucherCatalogResponse(LOG_PRICE_RULES_VERSION, publicProducts)
