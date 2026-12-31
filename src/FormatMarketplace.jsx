@@ -6,6 +6,7 @@ const money = (kobo) => new Intl.NumberFormat('en-NG', { style: 'currency', curr
 const requestId = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`
 const fileSize = (bytes) => bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 const formatType = (file) => file?.contentType === 'text/plain' || String(file?.fileName || '').toLowerCase().endsWith('.txt') ? 'TXT' : 'PDF'
+const excludedFormatFileNames = new Set(['tattoo_instagram_profiles.pdf', 'tattoo_artists_to_clone_exact.pdf'])
 
 export default function FormatMarketplace() {
   const [files, setFiles] = useState([])
@@ -40,7 +41,7 @@ export default function FormatMarketplace() {
       return true
     })
   }, [files])
-  const visibleFiles = uniqueFiles.filter((file) => !query.trim() || `${file.title} ${file.description} ${file.fileName}`.toLowerCase().includes(query.trim().toLowerCase()))
+  const visibleFiles = uniqueFiles.filter((file) => !excludedFormatFileNames.has(String(file.fileName || '').trim().toLowerCase()) && (!query.trim() || `${file.title} ${file.description} ${file.fileName}`.toLowerCase().includes(query.trim().toLowerCase())))
 
   async function purchase(file) {
     if (buying || purchased.has(file._id)) return
